@@ -1,7 +1,7 @@
 export const ROUTES = {
-	home: {
-		index: '/',
-		blogList: '/blog',
-		blog: (slug: string) => `/blog/${slug}`
-	}
+	home: '/',
+	about: '/about',
+	projects: '/projects',
+	blog: '/blog',
+	blogPost: (slug: string) => `/blog/${slug}`
 } as const;

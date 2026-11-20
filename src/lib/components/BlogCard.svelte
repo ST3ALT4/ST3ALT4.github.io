@@ -16,156 +16,116 @@
 	});
 </script>
 
-<article class="blog-entry-card">
-	<div class="entry-status-bar">
-		<span class="file-perm">-rw-r--r--</span>
-		<span class="file-slug">{slug}.md</span>
+<article class="post-card">
+	<div class="card-meta">
 		{#if category}
-			<span class="file-cat">[{category}]</span>
+			<span class="category-pill">{category}</span>
 		{/if}
 		{#if formattedDate}
-			<time datetime={date} class="entry-date">{formattedDate}</time>
+			<time datetime={date} class="post-date">{formattedDate}</time>
 		{/if}
 	</div>
 
-	<div class="entry-main-body">
-		<a href={`/blog/${slug}`} class="entry-title-link">
-			<span class="prompt-arrow">></span>
-			<h2 class="entry-title">{title}</h2>
-		</a>
+	<a href={`/blog/${slug}`} class="post-title-link">
+		<h3 class="post-title">{title}</h3>
+	</a>
 
-		{#if description}
-			<p class="entry-desc">{description}</p>
-		{/if}
+	{#if description}
+		<p class="post-desc">{description}</p>
+	{/if}
 
-		{#if tags && tags.length > 0}
-			<div class="tags-container">
-				<span class="tags-label">tags:</span>
-				<div class="tags-list">
-					{#each tags as tag (tag)}
-						<span class="tag-item">#{tag}</span>
-					{/each}
-				</div>
-			</div>
-		{/if}
-	</div>
+	{#if tags && tags.length > 0}
+		<div class="tags-row">
+			{#each tags as tag (tag)}
+				<span class="tag-chip">#{tag}</span>
+			{/each}
+		</div>
+	{/if}
 </article>
 
 <style>
-	.blog-entry-card {
+	.post-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.25rem;
 		background-color: var(--bg-surface);
 		border: 1px solid var(--line-color);
-		display: flex;
-		flex-direction: column;
-		transition: all 0.15s ease;
+		border-radius: 8px;
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
-	.blog-entry-card:hover {
+	.post-card:hover {
 		border-color: var(--primary-color);
-		transform: translateY(-1px);
 	}
 
-	.entry-status-bar {
+	.card-meta {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.6rem;
-		padding: 0.45rem 1rem;
-		background-color: var(--bg-raised);
-		border-bottom: 1px solid var(--line-color);
-		font-size: 0.75rem;
-		color: var(--text-muted);
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.8rem;
 	}
 
-	.file-perm {
-		color: var(--line-bright);
-		letter-spacing: 0.05em;
-	}
-
-	.file-slug {
-		color: var(--text-color);
+	.category-pill {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
 		font-weight: 600;
-	}
-
-	.file-cat {
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 		color: var(--primary-color);
+		background-color: var(--primary-muted);
+		padding: 0.15rem 0.5rem;
+		border-radius: 4px;
 	}
 
-	.entry-date {
-		margin-left: auto;
+	.post-date {
 		color: var(--text-muted);
+		font-size: 0.825rem;
 	}
 
-	.entry-main-body {
-		padding: 1.25rem 1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
-	}
-
-	@media (min-width: 640px) {
-		.entry-main-body {
-			padding: 1.5rem 1.25rem;
-		}
-	}
-
-	.entry-title-link {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.5rem;
+	.post-title-link {
 		text-decoration: none;
-		color: var(--text-color);
-		align-self: flex-start;
+		color: inherit;
 	}
 
-	.prompt-arrow {
-		color: var(--primary-color);
-		font-weight: 700;
-	}
-
-	.entry-title {
-		font-size: 1.15rem;
-		font-weight: 700;
+	.post-title {
 		margin: 0;
+		font-size: 1.2rem;
+		font-weight: 600;
 		color: var(--text-color);
-		line-height: 1.3;
+		letter-spacing: -0.01em;
 		transition: color 0.15s ease;
 	}
 
-	.entry-title-link:hover .entry-title {
+	.post-card:hover .post-title {
 		color: var(--primary-color);
-		text-decoration: underline;
 	}
 
-	.entry-desc {
-		font-size: 0.88rem;
-		color: var(--text-color);
-		line-height: 1.6;
+	.post-desc {
 		margin: 0;
-	}
-
-	.tags-container {
-		display: flex;
-		align-items: baseline;
-		gap: 0.4rem;
-		font-size: 0.75rem;
-		margin-top: 0.25rem;
-	}
-
-	.tags-label {
+		font-size: 0.92rem;
 		color: var(--text-muted);
+		line-height: 1.6;
 	}
 
-	.tags-list {
+	.tags-row {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
+		margin-top: 0.25rem;
 	}
 
-	.tag-item {
-		color: var(--primary-color);
-		background-color: var(--primary-muted);
-		padding: 0.05rem 0.35rem;
-		border-radius: 2px;
+	.tag-chip {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--text-muted);
+		background-color: var(--bg-raised);
+		padding: 0.1rem 0.4rem;
+		border-radius: 4px;
+		border: 1px solid var(--line-color);
 	}
 </style>

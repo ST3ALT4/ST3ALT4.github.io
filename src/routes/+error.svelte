@@ -4,190 +4,105 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} — command not found</title>
+	<title>{page.status} — Page Not Found</title>
 </svelte:head>
 
-<div class="terminal-window error-window">
-	<!-- Terminal Error Titlebar -->
-	<div class="terminal-titlebar-wrapper">
-		<div class="terminal-titlebar">
-			<div class="buffer-info">
-				<span class="buffer-tag">[SIGNAL: SIGERR]</span>
-				<span class="terminal-title">exit code {page.status}</span>
-			</div>
-		</div>
-	</div>
+<div class="error-container">
+	<div class="error-card">
+		<span class="error-code">{page.status}</span>
+		<h1 class="error-title">Page Not Found</h1>
+		<p class="error-desc">
+			The page you are looking for doesn't exist, has been moved, or is temporarily unavailable.
+		</p>
 
-	<!-- Terminal Body -->
-	<div class="terminal-body error-body">
-		<!-- Failed Command Line -->
-		<div class="cmd-line">
-			<span class="prompt-user">st3alt4</span><span class="prompt-colon">:</span><span
-				class="prompt-path">~</span
-			><span class="prompt-char">$</span>
-			<span class="cmd-text">cd {page.url.pathname}</span>
-		</div>
-
-		<!-- Error Output -->
-		<div class="error-output">
-			<p class="err-msg">
-				<span class="err-prefix">bash: cd:</span>
-				<span class="err-target">{page.url.pathname}</span>: No such file or directory
-			</p>
-			<p class="status-msg">
-				[process exited with status {page.status}: {page.error?.message || 'NOT FOUND'}]
-			</p>
-
-			<div class="suggestions-box">
-				<span class="sugg-header">// available directory targets:</span>
-				<ul class="sugg-list">
-					<li>
-						<span class="prompt-char">$</span>
-						<a href={ROUTES.home.index} class="sugg-link">cd ~</a>
-						<span class="sugg-desc">return to home session</span>
-					</li>
-					<li>
-						<span class="prompt-char">$</span>
-						<a href={ROUTES.home.blogList} class="sugg-link">cd ~/blog</a>
-						<span class="sugg-desc">browse articles & notes</span>
-					</li>
-					<li>
-						<span class="prompt-char">$</span>
-						<a href="/#contact" class="sugg-link">cd ~/.contact</a>
-						<span class="sugg-desc">view communication channels</span>
-					</li>
-				</ul>
-			</div>
-		</div>
-
-		<!-- Active cursor -->
-		<div class="terminal-active-line" aria-hidden="true">
-			<span class="prompt-user">st3alt4</span><span class="prompt-colon">:</span><span
-				class="prompt-path">~</span
-			><span class="prompt-char">$</span>
-			<span class="cursor">█</span>
+		<div class="error-actions">
+			<a href={ROUTES.home} class="btn btn-primary">Return Home</a>
+			<a href={ROUTES.blog} class="btn btn-secondary">Browse Writing</a>
 		</div>
 	</div>
 </div>
 
 <style>
-	.error-window {
-		width: 100%;
-		border-radius: 0;
-	}
-
-	.buffer-info {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-
-	.buffer-tag {
-		color: #ef4444;
-		font-weight: 700;
-		font-size: 0.72rem;
-		letter-spacing: 0.05em;
-	}
-
-	.error-body {
-		max-width: 800px;
+	.error-container {
+		max-width: 36rem;
 		margin: 0 auto;
-		width: 100%;
-		box-sizing: border-box;
-		padding: 2rem 1.5rem;
+		padding: 5rem 1.25rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 50vh;
+	}
+
+	.error-card {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
-	}
-
-	@media (min-width: 640px) {
-		.error-body {
-			padding: 2.5rem 2rem;
-		}
-	}
-
-	.error-output {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		padding-left: 0.5rem;
-	}
-
-	.err-msg {
-		color: #ef4444;
-		font-weight: 600;
-		font-size: 0.95rem;
-		margin: 0;
-	}
-
-	.err-prefix {
-		color: var(--text-muted);
-	}
-
-	.err-target {
-		color: var(--primary-color);
-	}
-
-	.status-msg {
-		color: var(--text-muted);
-		font-size: 0.82rem;
-		margin: 0;
-	}
-
-	.suggestions-box {
-		margin-top: 1rem;
-		background-color: var(--bg-raised);
+		align-items: center;
+		text-align: center;
+		gap: 1.25rem;
+		padding: 2.5rem 2rem;
+		background-color: var(--bg-surface);
 		border: 1px solid var(--line-color);
-		padding: 1.25rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		border-radius: 12px;
+		width: 100%;
 	}
 
-	.sugg-header {
+	.error-code {
+		font-family: var(--font-mono);
+		font-size: 3.5rem;
+		font-weight: 800;
 		color: var(--primary-color);
-		font-size: 0.8rem;
-		font-weight: 600;
+		line-height: 1;
 	}
 
-	.sugg-list {
-		list-style: none;
+	.error-title {
 		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-		font-size: 0.85rem;
-	}
-
-	.sugg-list li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-
-	.sugg-link {
-		color: var(--primary-color);
+		font-size: 1.5rem;
 		font-weight: 700;
-		text-decoration: none;
+		color: var(--text-color);
 	}
 
-	.sugg-link:hover {
-		text-decoration: underline;
-	}
-
-	.sugg-desc {
-		color: var(--text-muted);
-		font-size: 0.78rem;
-	}
-
-	.terminal-active-line {
-		display: flex;
-		align-items: baseline;
-		gap: 0.25rem;
+	.error-desc {
+		margin: 0;
 		font-size: 0.95rem;
+		color: var(--text-muted);
+		line-height: 1.6;
+		max-width: 40ch;
+	}
+
+	.error-actions {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.55rem 1.15rem;
+		border-radius: 6px;
+		font-size: 0.9rem;
 		font-weight: 600;
-		padding-top: 0.5rem;
+		text-decoration: none;
+		transition: all 0.15s ease;
+	}
+
+	.btn-primary {
+		background-color: var(--primary-color);
+		color: #0c0b09;
+		border: 1px solid var(--primary-color);
+	}
+
+	.btn-primary:hover {
+		background-color: var(--primary-hover);
+	}
+
+	.btn-secondary {
+		background-color: var(--bg-raised);
+		color: var(--text-color);
+		border: 1px solid var(--line-color);
+	}
+
+	.btn-secondary:hover {
+		border-color: var(--primary-color);
 	}
 </style>

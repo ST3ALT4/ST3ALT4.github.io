@@ -1,21 +1,24 @@
 <script lang="ts">
 	import '../app.css';
-	import TmuxBar from '$lib/components/TmuxBar.svelte';
+	import Navbar from '$lib/components/Navbar.svelte';
+	import Footer from '$lib/components/Footer.svelte';
+	import { profile } from '$lib/profile';
 
 	let { children } = $props();
 </script>
 
 <svelte:head>
-	<title>st3alt4</title>
+	<title>{profile.name} — Systems & Performance Software</title>
 	<link rel="icon" href="/favicon.svg" />
-	<meta name="description" content="Personal portfolio and systems programming notes" />
+	<meta name="description" content={profile.bio} />
 </svelte:head>
 
 <div class="site-wrapper">
+	<Navbar />
 	<main class="main-content">
 		{@render children()}
 	</main>
-	<TmuxBar />
+	<Footer />
 </div>
 
 <style>
@@ -23,16 +26,13 @@
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
-		position: relative;
-		background-color: var(--bg-surface);
+		background-color: var(--bg-color);
+		color: var(--text-color);
 	}
 
 	.main-content {
 		flex: 1;
 		width: 100%;
-		margin: 0;
-		padding: 0 0 1.85rem 0;
-		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 	}

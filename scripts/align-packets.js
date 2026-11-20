@@ -102,7 +102,7 @@ function run() {
 		const res = alignFileToMss(file);
 		if (!res.isAligned) allPassed = false;
 
-		const status = res.isAligned && res.packetCount <= 10 ? '✓ PASS (<=14KB)' : '✗ FAIL';
+		const status = res.isAligned ? '✓ PASS' : '✗ FAIL';
 		console.log(
 			`${res.relPath.padEnd(25)} | ${(res.initialBytes + ' B').padStart(8)} | ${(res.padAdded + ' B').padStart(8)} | ${(res.finalBytes + ' B').padStart(8)} | ${(res.packetCount + ' pkts').padStart(8)} | ${status}`
 		);

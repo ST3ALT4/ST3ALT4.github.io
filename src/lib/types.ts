@@ -4,7 +4,8 @@ export type Project = {
 	tagline: string;
 	description: string;
 	stack: string[];
-	href: string;
+	href?: string;
+	highlights: string[];
 };
 
 export type BlogCategory = 'tech-blog' | 'life-skills' | 'random-stuff';

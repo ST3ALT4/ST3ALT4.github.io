@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
-	import { goto } from '$app/navigation';
+	import type { Snippet } from 'svelte';
 	import { ROUTES } from '$lib/routes';
 
 	interface Props {
@@ -12,7 +11,7 @@
 		children?: Snippet;
 	}
 
-	let { title, date, tags = [], category, author, children }: Props = $props();
+	let { title, date, tags = [], category, author = 'Ani', children }: Props = $props();
 
 	let formattedDate = $derived.by(() => {
 		if (!date) return '';
@@ -21,339 +20,155 @@
 			? date
 			: parsed.toLocaleDateString('en-US', {
 					year: 'numeric',
-					month: 'short',
+					month: 'long',
 					day: 'numeric'
 				});
 	});
-
-	let fileSlug = $derived.by(() => {
-		if (!title) return 'post';
-		return title
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, '-')
-			.replace(/^-|-$/g, '');
-	});
-
-	onMount(() => {
-		function handleKeyDown(e: KeyboardEvent) {
-			if (
-				e.target instanceof HTMLInputElement ||
-				e.target instanceof HTMLTextAreaElement ||
-				e.target instanceof HTMLSelectElement
-			) {
-				return;
-			}
-			if (e.key === 'q' || e.key === 'Q') {
-				goto(ROUTES.home.blogList);
-			}
-		}
-		window.addEventListener('keydown', handleKeyDown);
-		return () => window.removeEventListener('keydown', handleKeyDown);
-	});
 </script>
 
-<div class="terminal-window post-window">
-	<!-- Neovim Buffer Body -->
-	<div class="terminal-body post-buffer">
-		<!-- Top command invocation -->
-		<div class="cmd-line post-cmd">
-			<span class="prompt-user">st3alt4</span><span class="prompt-colon">:</span><span
-				class="prompt-path">~/blog</span
-			><span class="prompt-char">$</span>
-			<span class="cmd-text">nvim {fileSlug}.md</span>
-			<span class="cmd-meta">[buffer: readonly]</span>
-		</div>
+<article class="article-container">
+	<header class="article-header">
+		<a href={ROUTES.blog} class="back-link">
+			<span class="back-arrow">←</span>
+			<span>Back to writing</span>
+		</a>
 
-		<!-- Post Header metadata -->
-		<header class="post-header">
-			{#if title}
-				<h1 class="post-title">{title}</h1>
+		{#if category}
+			<span class="category-badge">{category}</span>
+		{/if}
+
+		{#if title}
+			<h1 class="article-title">{title}</h1>
+		{/if}
+
+		<div class="article-meta">
+			{#if formattedDate}
+				<time datetime={date} class="meta-date">{formattedDate}</time>
 			{/if}
-
-			<div class="post-meta-row">
-				{#if formattedDate}
-					<span class="meta-item">
-						<span class="meta-k">date:</span>
-						<time datetime={date} class="meta-v">{formattedDate}</time>
-					</span>
-				{/if}
-				{#if author}
-					<span class="meta-item">
-						<span class="meta-k">author:</span>
-						<span class="meta-v">{author}</span>
-					</span>
-				{/if}
-				{#if category}
-					<span class="meta-item">
-						<span class="meta-k">category:</span>
-						<span class="meta-v highlight">/{category}</span>
-					</span>
-				{/if}
-				{#if tags && tags.length > 0}
-					<div class="meta-tags">
-						{#each tags as tag (tag)}
-							<span class="tag-chip">#{tag}</span>
-						{/each}
-					</div>
-				{/if}
-			</div>
-		</header>
-
-		<!-- Rendered Markdown Body -->
-		<div class="post-body">
-			{#if children}
-				{@render children()}
+			{#if author}
+				<span class="meta-sep">·</span>
+				<span class="meta-author">By {author}</span>
 			{/if}
 		</div>
 
-		<!-- Vim Statusline -->
-		<div class="vim-statusline">
-			<div class="vim-left">
-				<span class="vim-mode">NORMAL</span>
-				<span class="vim-filename">"{fileSlug}.md"</span>
-				<span class="vim-flag">[RO]</span>
+		{#if tags && tags.length > 0}
+			<div class="tags-container">
+				{#each tags as tag (tag)}
+					<span class="tag-chip">#{tag}</span>
+				{/each}
 			</div>
-			<div class="vim-right">
-				<span class="vim-item">utf-8</span>
-				<span class="vim-item">markdown</span>
-				<span class="vim-item">100%</span>
-				<a href={ROUTES.home.blogList} class="vim-exit-action" title="Exit buffer"> :q (exit) </a>
-			</div>
-		</div>
+		{/if}
+	</header>
+
+	<div class="article-body prose">
+		{@render children?.()}
 	</div>
-</div>
+
+	<footer class="article-footer">
+		<a href={ROUTES.blog} class="back-link">
+			<span class="back-arrow">←</span>
+			<span>Back to all posts</span>
+		</a>
+	</footer>
+</article>
 
 <style>
-	.post-window {
-		width: 100%;
-		border-radius: 0;
-	}
-
-	.post-buffer {
-		max-width: 960px;
+	.article-container {
+		max-width: 48rem;
 		margin: 0 auto;
+		padding: 2.5rem 1.25rem 4rem;
 		width: 100%;
-		box-sizing: border-box;
-		padding: 1.5rem 1.25rem 2rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1.75rem;
 	}
 
-	@media (min-width: 640px) {
-		.post-buffer {
-			padding: 2.25rem 2.25rem 2.5rem;
-			gap: 2rem;
-		}
-	}
-
-	.post-cmd {
-		border-bottom: 1px dashed var(--line-color);
-		padding-bottom: 1rem;
-	}
-
-	.post-header {
+	.article-header {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		margin-bottom: 2.5rem;
+		padding-bottom: 2rem;
 		border-bottom: 1px solid var(--line-color);
-		padding-bottom: 1.5rem;
 	}
 
-	.post-title {
-		font-size: clamp(1.8rem, 4vw, 2.5rem);
+	.back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--text-muted);
+		text-decoration: none;
+		margin-bottom: 0.5rem;
+		transition: color 0.15s ease;
+	}
+
+	.back-link:hover {
+		color: var(--primary-color);
+	}
+
+	.back-arrow {
+		font-size: 1.1em;
+	}
+
+	.category-badge {
+		align-self: flex-start;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--primary-color);
+		background-color: var(--primary-muted);
+		padding: 0.15rem 0.5rem;
+		border-radius: 4px;
+	}
+
+	.article-title {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.75rem);
 		font-weight: 700;
 		color: var(--text-color);
 		line-height: 1.2;
-		margin: 0;
-		letter-spacing: -0.01em;
+		letter-spacing: -0.02em;
 	}
 
-	.post-meta-row {
+	.article-meta {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 1rem;
-		font-size: 0.825rem;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.875rem;
 		color: var(--text-muted);
 	}
 
-	.meta-item {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.3rem;
+	.meta-sep {
+		color: var(--line-bright);
 	}
 
-	.meta-k {
-		color: var(--text-muted);
-	}
-
-	.meta-v {
-		color: var(--text-color);
-	}
-
-	.meta-v.highlight {
-		color: var(--primary-color);
-		font-weight: 600;
-	}
-
-	.meta-tags {
+	.tags-container {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
+		margin-top: 0.25rem;
 	}
 
 	.tag-chip {
-		color: var(--primary-color);
-		background-color: var(--primary-muted);
-		padding: 0.05rem 0.35rem;
+		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		border-radius: 2px;
+		color: var(--text-muted);
+		background-color: var(--bg-raised);
+		padding: 0.1rem 0.45rem;
+		border-radius: 4px;
+		border: 1px solid var(--line-color);
 	}
 
-	/* Markdown Content Typography */
-	.post-body {
-		font-size: 1rem;
+	.article-body {
+		width: 100%;
+		font-size: 1.05rem;
 		line-height: 1.8;
-		color: var(--text-color);
-		max-width: 78ch;
 	}
 
-	.post-body :global(h1),
-	.post-body :global(h2),
-	.post-body :global(h3),
-	.post-body :global(h4) {
-		color: var(--text-color);
-		font-weight: 700;
-		margin-top: 2.25rem;
-		margin-bottom: 0.85rem;
-		line-height: 1.3;
-	}
-
-	.post-body :global(h2) {
-		font-size: 1.45rem;
-		border-bottom: 1px dashed var(--line-color);
-		padding-bottom: 0.4rem;
-	}
-
-	.post-body :global(h3) {
-		font-size: 1.2rem;
-	}
-
-	.post-body :global(p) {
-		margin-top: 0;
-		margin-bottom: 1.35rem;
-	}
-
-	.post-body :global(ul),
-	.post-body :global(ol) {
-		margin-top: 0;
-		margin-bottom: 1.35rem;
-		padding-left: 1.75rem;
-	}
-
-	.post-body :global(li) {
-		margin-bottom: 0.4rem;
-	}
-
-	.post-body :global(a) {
-		color: var(--primary-color);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	.post-body :global(blockquote) {
-		border-left: 2px solid var(--primary-color);
-		background-color: var(--bg-raised);
-		padding: 0.75rem 1.25rem;
-		margin: 1.75rem 0;
-		color: var(--text-muted);
-		font-style: italic;
-	}
-
-	.post-body :global(code) {
-		font-family: var(--font-mono);
-		background-color: var(--bg-raised);
-		border: 1px solid var(--line-color);
-		padding: 0.15rem 0.35rem;
-		font-size: 0.88em;
-		color: var(--primary-color);
-	}
-
-	.post-body :global(pre) {
-		background-color: var(--bg-raised);
-		border: 1px solid var(--line-color);
-		padding: 1.25rem;
-		overflow-x: auto;
-		margin: 1.75rem 0;
-		font-size: 0.88rem;
-		line-height: 1.55;
-	}
-
-	.post-body :global(pre code) {
-		background: none;
-		border: none;
-		padding: 0;
-		color: var(--text-color);
-	}
-
-	.post-body :global(hr) {
-		border: none;
-		border-top: 1px dashed var(--line-color);
-		margin: 2.5rem 0;
-	}
-
-	/* Vim Statusline */
-	.vim-statusline {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.4rem 0.75rem;
-		background-color: var(--bg-raised);
-		border: 1px solid var(--line-color);
-		font-size: 0.75rem;
-		margin-top: 1.5rem;
-		font-family: var(--font-mono);
-	}
-
-	.vim-left,
-	.vim-right {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.vim-mode {
-		background-color: var(--primary-color);
-		color: var(--bg-color);
-		font-weight: 700;
-		padding: 0.05rem 0.4rem;
-		letter-spacing: 0.05em;
-	}
-
-	.vim-filename {
-		color: var(--text-color);
-		font-weight: 600;
-	}
-
-	.vim-flag {
-		color: var(--text-muted);
-	}
-
-	.vim-item {
-		color: var(--text-muted);
-	}
-
-	.vim-exit-action {
-		color: var(--primary-color);
-		text-decoration: none;
-		font-weight: 600;
-	}
-
-	.vim-exit-action:hover {
-		text-decoration: underline;
+	.article-footer {
+		margin-top: 3.5rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--line-color);
 	}
 </style>

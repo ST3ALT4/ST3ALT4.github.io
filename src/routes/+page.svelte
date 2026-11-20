@@ -1,546 +1,477 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
-	import { goto } from '$app/navigation';
-	import type { BlogPostMeta } from '$lib/types';
-	import {
-		executeCommand,
-		getMotd,
-		getTabCompletion,
-		type CommandResult
-	} from '$lib/terminal/commands';
-
-	let { data }: { data: { projectPosts: BlogPostMeta[] } } = $props();
-
-	interface TerminalEntry {
-		id: number;
-		type: 'motd' | 'command' | 'output' | 'error';
-		command?: string;
-		content?: string;
-		html?: string;
-	}
-
-	let entries = $state<TerminalEntry[]>([
-		{
-			id: 0,
-			type: 'motd',
-			html: getMotd()
-		}
-	]);
-	let currentInput = $state('');
-	let historyLog = $state<string[]>([]);
-	let historyCursor = $state(-1);
-	let inputRef = $state<HTMLInputElement | null>(null);
-	let terminalContainer = $state<HTMLDivElement | null>(null);
-	let renderedLineRef = $state<HTMLDivElement | null>(null);
-
-	let cursorPosition = $state(0);
-	let selectionEnd = $state(0);
-	let isInputFocused = $state(false);
-
-	const suggestionCommands = ['help', 'whoami', 'sysinfo', 'skills', 'projects', 'blog', 'contact'];
-
-	function syncCursor() {
-		if (!inputRef) return;
-		cursorPosition = inputRef.selectionStart ?? currentInput.length;
-		selectionEnd = inputRef.selectionEnd ?? cursorPosition;
-		if (renderedLineRef && inputRef) {
-			renderedLineRef.scrollLeft = inputRef.scrollLeft;
-		}
-	}
-
-	onMount(() => {
-		if (entries.length === 0) {
-			entries = [
-				{
-					id: Date.now(),
-					type: 'motd',
-					html: getMotd()
-				}
-			];
-		}
-		syncCursor();
-
-		const params = new URLSearchParams(window.location.search);
-		const initialCmd =
-			params.get('cmd') || (window.location.hash ? window.location.hash.replace('#', '') : null);
-		if (initialCmd) {
-			runCommand(initialCmd);
-		}
-
-		function handleExternalRun(e: Event) {
-			const customEvent = e as CustomEvent<string>;
-			if (customEvent.detail) {
-				runCommand(customEvent.detail);
-			}
-		}
-
-		window.addEventListener('terminal-run', handleExternalRun);
-		return () => {
-			window.removeEventListener('terminal-run', handleExternalRun);
-		};
-	});
-
-	async function scrollToBottom() {
-		await tick();
-		if (terminalContainer) {
-			window.scrollTo({
-				top: document.body.scrollHeight,
-				behavior: 'smooth'
-			});
-		}
-	}
-
-	function runCommand(cmdString: string) {
-		const raw = cmdString.trim();
-		if (!raw) return;
-
-		historyLog = [...historyLog, raw];
-		historyCursor = -1;
-		currentInput = '';
-		cursorPosition = 0;
-		selectionEnd = 0;
-
-		const recordId = Date.now();
-		const result: CommandResult = executeCommand(raw, {
-			projectPosts: data.projectPosts,
-			commandHistory: historyLog
-		});
-
-		if (result.type === 'action') {
-			if (result.action === 'clear') {
-				entries = [
-					{
-						id: recordId,
-						type: 'motd',
-						html: getMotd()
-					}
-				];
-				scrollToBottom();
-				inputRef?.focus();
-				syncCursor();
-				return;
-			}
-			if (result.action === 'theme') {
-				const docTheme = document.documentElement.getAttribute('data-theme');
-				const next = docTheme === 'light' ? 'dark' : 'light';
-				document.documentElement.setAttribute('data-theme', next);
-				try {
-					localStorage.setItem('theme', next);
-				} catch {
-					// Local storage unavailable
-				}
-				entries = [
-					...entries,
-					{
-						id: recordId,
-						type: 'command',
-						command: raw
-					},
-					{
-						id: recordId + 1,
-						type: 'output',
-						content: `Theme profile switched to: [${next}]`
-					}
-				];
-				scrollToBottom();
-				inputRef?.focus();
-				syncCursor();
-				return;
-			}
-			if (result.action === 'man') {
-				entries = [
-					...entries,
-					{
-						id: recordId,
-						type: 'command',
-						command: raw
-					},
-					{
-						id: recordId + 1,
-						type: 'output',
-						content: `Tip: Press '?' or click [?:help] in the bottom tmux bar for the full manual.`
-					}
-				];
-				scrollToBottom();
-				inputRef?.focus();
-				syncCursor();
-				return;
-			}
-		}
-
-		if (result.type === 'navigate') {
-			entries = [
-				...entries,
-				{
-					id: recordId,
-					type: 'command',
-					command: raw
-				},
-				{
-					id: recordId + 1,
-					type: 'output',
-					content: result.content || 'Navigating...'
-				}
-			];
-			scrollToBottom();
-			if (result.navigateTo) {
-				setTimeout(() => {
-					goto(result.navigateTo!);
-				}, 250);
-			}
-			return;
-		}
-
-		if (result.type === 'error') {
-			entries = [
-				...entries,
-				{
-					id: recordId,
-					type: 'command',
-					command: raw
-				},
-				{
-					id: recordId + 1,
-					type: 'error',
-					content: result.content
-				}
-			];
-			scrollToBottom();
-			inputRef?.focus();
-			syncCursor();
-			return;
-		}
-
-		// Regular output
-		entries = [
-			...entries,
-			{
-				id: recordId,
-				type: 'command',
-				command: raw
-			},
-			{
-				id: recordId + 1,
-				type: 'output',
-				content: result.content,
-				html: result.html
-			}
-		];
-		scrollToBottom();
-		inputRef?.focus();
-		syncCursor();
-	}
-
-	function handleFormSubmit(e?: Event) {
-		if (e) e.preventDefault();
-		runCommand(currentInput);
-	}
-
-	async function handleInputKeyDown(e: KeyboardEvent) {
-		if (e.key === 'ArrowUp') {
-			e.preventDefault();
-			if (historyLog.length === 0) return;
-			if (historyCursor === -1) {
-				historyCursor = historyLog.length - 1;
-			} else if (historyCursor > 0) {
-				historyCursor--;
-			}
-			currentInput = historyLog[historyCursor] ?? '';
-			await tick();
-			if (inputRef) {
-				inputRef.selectionStart = inputRef.selectionEnd = currentInput.length;
-				syncCursor();
-			}
-		} else if (e.key === 'ArrowDown') {
-			e.preventDefault();
-			if (historyCursor === -1) return;
-			if (historyCursor < historyLog.length - 1) {
-				historyCursor++;
-				currentInput = historyLog[historyCursor] ?? '';
-			} else {
-				historyCursor = -1;
-				currentInput = '';
-			}
-			await tick();
-			if (inputRef) {
-				inputRef.selectionStart = inputRef.selectionEnd = currentInput.length;
-				syncCursor();
-			}
-		} else if (e.key === 'Tab') {
-			e.preventDefault();
-			const match = getTabCompletion(currentInput);
-			if (match) {
-				currentInput = match;
-				await tick();
-				if (inputRef) {
-					inputRef.selectionStart = inputRef.selectionEnd = currentInput.length;
-					syncCursor();
-				}
-			}
-		} else if (e.key === 'Escape') {
-			inputRef?.blur();
-			isInputFocused = false;
-		} else {
-			tick().then(syncCursor);
-		}
-	}
+	import { profile } from '$lib/profile';
+	import { ROUTES } from '$lib/routes';
 </script>
 
 <svelte:head>
-	<title>st3alt4: ~</title>
+	<title>{profile.name}</title>
+	<meta name="description" content={profile.bio} />
 </svelte:head>
 
-<div
-	class="terminal-window terminal-interactive-root"
-	role="region"
-	aria-label="Interactive Terminal"
-	tabindex="-1"
->
-	<div class="terminal-body" bind:this={terminalContainer}>
-		{#each entries as entry (entry.id)}
-			{#if entry.type === 'motd'}
-				<div class="motd-block">
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-					{@html entry.html}
-					<div class="command-suggestions" aria-label="Suggested commands">
-						<span class="suggestions-label">// quick commands:</span>
-						{#each suggestionCommands as cmd (cmd)}
-							<button
-								type="button"
-								class="suggestion-chip"
-								onclick={(e) => {
-									e.stopPropagation();
-									runCommand(cmd);
-								}}
-							>
-								$ {cmd}
-							</button>
-						{/each}
-					</div>
-				</div>
-			{:else if entry.type === 'command'}
-				<div class="terminal-entry">
-					<div class="terminal-entry-cmd">
-						<span class="prompt-user">st3alt4</span><span class="prompt-colon">:</span><span
-							class="prompt-path">~</span
-						><span class="prompt-char">$</span>
-						<span class="cmd-text">{entry.command}</span>
-					</div>
-				</div>
-			{:else if entry.type === 'output'}
-				<div class="terminal-output">
-					{#if entry.html}
-						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html entry.html}
-					{:else if entry.content}
-						<pre class="cli-pre">{entry.content}</pre>
-					{/if}
-				</div>
-			{:else if entry.type === 'error'}
-				<div class="terminal-output err-output">
-					<pre class="cli-pre">{entry.content}</pre>
-				</div>
-			{/if}
-		{/each}
+<div class="home-page">
+	<!-- Hero Section -->
+	<section class="hero-section">
+		<h1 class="hero-title">{profile.name}</h1>
 
-		<!-- Active Interactive Prompt Line -->
-		<form class="terminal-active-line" onsubmit={handleFormSubmit} role="presentation">
-			<span class="prompt-user">st3alt4</span><span class="prompt-colon">:</span><span
-				class="prompt-path">~</span
-			><span class="prompt-char">$</span>
+		<p class="hero-headline">
+			{profile.headline}
+		</p>
 
-			<div class="cli-input-wrapper">
-				<input
-					bind:this={inputRef}
-					type="text"
-					bind:value={currentInput}
-					onkeydown={handleInputKeyDown}
-					oninput={syncCursor}
-					onclick={syncCursor}
-					onkeyup={syncCursor}
-					onselect={syncCursor}
-					onscroll={syncCursor}
-					onfocus={() => {
-						isInputFocused = true;
-						syncCursor();
-					}}
-					onblur={() => {
-						isInputFocused = false;
-					}}
-					class="cli-real-input"
-					spellcheck="false"
-					autocomplete="off"
-					autocapitalize="off"
-					aria-label="Terminal command input"
-				/>
+		<p class="hero-bio">
+			{profile.bio}
+		</p>
 
-				<div class="cli-rendered-line" bind:this={renderedLineRef} aria-hidden="true">
-					{#if currentInput.length === 0}
-						<span class="cursor-block cursor-end" class:focused={isInputFocused}>&nbsp;</span>
-						<span class="placeholder-text">
-							type 'help' or command...{#if !isInputFocused}
-								· [VISUAL] press i to type, Esc to return{/if}
-						</span>
-					{:else}
-						{@const selStart = Math.min(cursorPosition, selectionEnd)}
-						{@const selEnd = Math.max(cursorPosition, selectionEnd)}
-						{#if selStart !== selEnd}
-							<span>{currentInput.slice(0, selStart)}</span>
-							<span class="selected-text">{currentInput.slice(selStart, selEnd)}</span>
-							<span>{currentInput.slice(selEnd)}</span>
-						{:else}
-							<span>{currentInput.slice(0, cursorPosition)}</span>
-							{#if cursorPosition < currentInput.length}
-								<span class="cursor-block cursor-char" class:focused={isInputFocused}>
-									{currentInput[cursorPosition] === ' ' ? '\u00A0' : currentInput[cursorPosition]}
-								</span>
-								<span>{currentInput.slice(cursorPosition + 1)}</span>
-							{:else}
-								<span class="cursor-block cursor-end" class:focused={isInputFocused}>&nbsp;</span>
-							{/if}
-						{/if}
-					{/if}
-				</div>
+		<div class="hero-actions">
+			<a href={ROUTES.projects} class="btn btn-primary">
+				Explore Projects
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="btn-icon"
+				>
+					<line x1="5" y1="12" x2="19" y2="12"></line>
+					<polyline points="12 5 19 12 12 19"></polyline>
+				</svg>
+			</a>
+			<a href={ROUTES.about} class="btn btn-secondary"> About & Skills </a>
+			<div class="social-links">
+				<a
+					href={profile.links.github}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="icon-btn"
+					aria-label="GitHub Profile"
+					title="GitHub: github.com/ST3ALT4"
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="18"
+						height="18"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path
+							d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+						></path>
+					</svg>
+				</a>
+				<a
+					href={profile.links.email}
+					class="icon-btn"
+					aria-label="Send Email"
+					title="Email: anikait.work@gmail.com"
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="18"
+						height="18"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<rect x="2" y="4" width="20" height="16" rx="2"></rect>
+						<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+					</svg>
+				</a>
 			</div>
-		</form>
-	</div>
+		</div>
+	</section>
+
+	<!-- Section Portals -->
+	<section class="portals-section">
+		<h2 class="portals-heading">Explore</h2>
+
+		<div class="portals-grid">
+			<!-- Projects Portal -->
+			<a href={ROUTES.projects} class="portal-card group">
+				<div class="portal-card-header">
+					<div class="portal-icon-box">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+							<polyline points="2 17 12 22 22 17"></polyline>
+							<polyline points="2 12 12 17 22 12"></polyline>
+						</svg>
+					</div>
+					<span class="portal-arrow">→</span>
+				</div>
+				<h3 class="portal-title">Featured Projects</h3>
+				<p class="portal-desc">
+					LLVM execution tracers, custom CUDA kernels, embedded ESP32 FreeRTOS firmware, and Jetson
+					edge AI simulators.
+				</p>
+				<div class="portal-tags">
+					<span class="portal-tag">CRIX</span>
+					<span class="portal-tag">ESP32</span>
+					<span class="portal-tag">CUDA</span>
+					<span class="portal-tag">Jetson Nano</span>
+					<span class="portal-tag">dotd</span>
+				</div>
+			</a>
+
+			<!-- About & Skills Portal -->
+			<a href={ROUTES.about} class="portal-card group">
+				<div class="portal-card-header">
+					<div class="portal-icon-box">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<circle cx="12" cy="12" r="10"></circle>
+							<line x1="12" y1="16" x2="12" y2="12"></line>
+							<line x1="12" y1="8" x2="12.01" y2="8"></line>
+						</svg>
+					</div>
+					<span class="portal-arrow">→</span>
+				</div>
+				<h3 class="portal-title">About & Skills</h3>
+				<p class="portal-desc">
+					Academic education at Thapar Institute, 8 categorized technical skill matrices, NVIDIA DLI
+					certifications, and engineering focus.
+				</p>
+				<div class="portal-tags">
+					<span class="portal-tag">Thapar Institute</span>
+					<span class="portal-tag">NVIDIA DLI</span>
+					<span class="portal-tag">C/C++</span>
+					<span class="portal-tag">RTOS</span>
+				</div>
+			</a>
+
+			<!-- Blog Portal -->
+			<a href={ROUTES.blog} class="portal-card group">
+				<div class="portal-card-header">
+					<div class="portal-icon-box">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+							<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+						</svg>
+					</div>
+					<span class="portal-arrow">→</span>
+				</div>
+				<h3 class="portal-title">Technical Writing</h3>
+				<p class="portal-desc">
+					Articles, notes, and research logs on compiler design, low-level optimization, and
+					engineering habits.
+				</p>
+				<div class="portal-tags">
+					<span class="portal-tag">Compilers</span>
+					<span class="portal-tag">Systems</span>
+					<span class="portal-tag">GPU Internals</span>
+				</div>
+			</a>
+		</div>
+	</section>
 </div>
 
 <style>
-	.terminal-interactive-root {
-		cursor: default;
-		display: flex;
-		flex-direction: column;
-		flex: 1;
+	.home-page {
 		width: 100%;
-		min-height: calc(100vh - 1.85rem);
-		background-color: var(--bg-surface);
-	}
-
-	.terminal-body {
-		max-width: 1200px;
+		max-width: 64rem;
 		margin: 0 auto;
-		width: 100%;
-		box-sizing: border-box;
-		padding: 1.5rem 1.25rem 3rem;
+		padding: 3.5rem 1.5rem 5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
-		flex: 1;
+		gap: 4rem;
 	}
 
 	@media (min-width: 768px) {
-		.terminal-body {
-			padding: 2rem 2rem 3.5rem;
-			gap: 1.5rem;
+		.home-page {
+			padding: 5rem 2.5rem 6rem;
+			gap: 5rem;
 		}
 	}
 
-	.motd-block {
+	@media (min-width: 1280px) {
+		.home-page {
+			padding: 5.5rem 3.5rem 7rem;
+		}
+	}
+
+	/* Hero */
+	.hero-section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		align-items: flex-start;
+		gap: 1.25rem;
 	}
 
-	.suggestions-label {
-		color: var(--text-muted);
-		font-size: 0.78rem;
-		font-style: italic;
-		align-self: center;
-	}
-
-	.terminal-active-line {
-		display: flex;
+	.hero-badge {
+		display: inline-flex;
 		align-items: center;
-		flex-wrap: nowrap;
-		gap: 0.35rem;
-		padding-top: 0.5rem;
-	}
-
-	.cli-input-wrapper {
-		position: relative;
-		flex: 1;
-		display: flex;
-		align-items: center;
-		min-height: 1.5rem;
-		min-width: 80px;
-	}
-
-	.cli-real-input {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		opacity: 0;
-		color: transparent;
-		caret-color: transparent;
-		background: transparent;
-		border: none;
-		outline: none;
-		font-family: var(--font-mono);
-		font-size: 0.95rem;
+		gap: 0.5rem;
+		padding: 0.3rem 0.75rem;
+		border-radius: 9999px;
+		background-color: var(--badge-bg);
+		border: 1px solid var(--badge-border);
+		color: var(--badge-text);
+		font-size: 0.75rem;
 		font-weight: 600;
-		letter-spacing: normal;
-		padding: 0;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background-color: #22c55e;
+		box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+	}
+
+	.hero-title {
+		font-family: var(--font-mono);
+		font-size: clamp(2.5rem, 5.5vw, 4rem);
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		color: var(--text-color);
+		line-height: 1.1;
 		margin: 0;
-		z-index: 2;
-		cursor: text;
 	}
 
-	.cli-rendered-line {
+	.hero-headline {
+		font-size: clamp(1.1rem, 2vw, 1.35rem);
+		font-weight: 500;
+		color: var(--primary-color);
+		line-height: 1.45;
+		margin: 0;
+		max-width: 48rem;
+	}
+
+	.hero-bio {
+		font-size: clamp(1rem, 1.6vw, 1.125rem);
+		line-height: 1.7;
+		color: var(--text-muted);
+		margin: 0;
+		max-width: 44rem;
+	}
+
+	.hero-actions {
 		display: flex;
 		align-items: center;
-		white-space: pre;
-		pointer-events: none;
-		user-select: none;
-		color: var(--text-color);
-		font-family: var(--font-mono);
-		font-size: 0.95rem;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin-top: 0.75rem;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.65rem 1.25rem;
+		border-radius: 6px;
+		font-size: 0.9rem;
 		font-weight: 600;
-		line-height: 1.5;
-		overflow: hidden;
-		width: 100%;
+		text-decoration: none;
+		transition: all 0.15s ease;
+		cursor: pointer;
 	}
 
-	.cursor-block {
-		display: inline-block;
-		width: 1ch;
-		height: 1.3em;
-		line-height: 1.3em;
-		text-align: center;
-		vertical-align: middle;
-		font-family: var(--font-mono);
-		font-size: 0.95rem;
-		font-weight: 700;
-	}
-
-	.cursor-block.cursor-char.focused {
-		animation: cursor-blink-char 1s step-end infinite;
-	}
-
-	.cursor-block.cursor-end.focused {
-		animation: cursor-blink-block 1s step-end infinite;
-	}
-
-	.cursor-block:not(.focused) {
-		border: 1px solid var(--primary-color);
-		box-sizing: border-box;
-		background-color: transparent;
-		color: var(--text-color);
-		animation: none;
-	}
-
-	.placeholder-text {
-		color: var(--text-muted);
-		font-weight: 400;
-		font-size: 0.85rem;
-		opacity: 0.55;
-		margin-left: 0.35rem;
-	}
-
-	.selected-text {
+	.btn-primary {
 		background-color: var(--primary-color);
-		color: var(--bg-surface);
+		color: var(--bg-color);
+		border: 1px solid var(--primary-color);
+	}
+
+	.btn-primary:hover {
+		filter: brightness(1.1);
+		transform: translateY(-1px);
+	}
+
+	.btn-secondary {
+		background-color: var(--card-bg);
+		color: var(--text-color);
+		border: 1px solid var(--card-border);
+	}
+
+	.btn-secondary:hover {
+		background-color: var(--bg-surface);
+		border-color: var(--line-color);
+		transform: translateY(-1px);
+	}
+
+	.btn-icon {
+		transition: transform 0.15s ease;
+	}
+
+	.btn:hover .btn-icon {
+		transform: translateX(2px);
+	}
+
+	.social-links {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.icon-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 6px;
+		background-color: var(--card-bg);
+		border: 1px solid var(--card-border);
+		color: var(--text-muted);
+		text-decoration: none;
+		transition: all 0.15s ease;
+	}
+
+	.icon-btn:hover {
+		color: var(--text-color);
+		background-color: var(--bg-surface);
+		border-color: var(--line-color);
+		transform: translateY(-1px);
+	}
+
+	/* Portals */
+	.portals-section {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.portals-heading {
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--text-muted);
+		margin: 0;
+	}
+
+	.portals-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1.25rem;
+	}
+
+	@media (min-width: 768px) {
+		.portals-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.portal-card {
+		display: flex;
+		flex-direction: column;
+		padding: 1.5rem;
+		border-radius: 8px;
+		background-color: var(--card-bg);
+		border: 1px solid var(--card-border);
+		text-decoration: none;
+		transition: all 0.2s ease;
+	}
+
+	.portal-card:hover {
+		border-color: var(--primary-color);
+		transform: translateY(-2px);
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+	}
+
+	.portal-card-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+
+	.portal-icon-box {
+		width: 38px;
+		height: 38px;
+		border-radius: 6px;
+		background-color: var(--bg-surface);
+		border: 1px solid var(--card-border);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--primary-color);
+	}
+
+	.portal-arrow {
+		font-family: var(--font-mono);
+		font-size: 1.15rem;
+		color: var(--text-muted);
+		transition:
+			transform 0.15s ease,
+			color 0.15s ease;
+	}
+
+	.portal-card:hover .portal-arrow {
+		color: var(--primary-color);
+		transform: translateX(4px);
+	}
+
+	.portal-title {
+		font-family: var(--font-mono);
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: var(--text-color);
+		margin: 0 0 0.5rem 0;
+	}
+
+	.portal-desc {
+		font-size: 0.875rem;
+		line-height: 1.55;
+		color: var(--text-muted);
+		margin: 0 0 1.25rem 0;
+		flex-grow: 1;
+	}
+
+	.portal-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.portal-tag {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		padding: 0.15rem 0.45rem;
+		border-radius: 4px;
+		background-color: var(--bg-surface);
+		border: 1px solid var(--card-border);
+		color: var(--text-muted);
 	}
 </style>
