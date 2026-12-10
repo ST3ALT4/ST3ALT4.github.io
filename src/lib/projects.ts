@@ -2,18 +2,63 @@ import type { Project } from './types';
 
 export const projects: Project[] = [
 	{
+		slug: 'wisp',
+		name: 'wisp: CPU-First Extensible Agent Harness',
+		tagline: 'Local-first Rust coding-agent harness built for CPU-bound machines.',
+		description:
+			'A local-first coding agent harness for CPU-bound workstations, daily-driver laptops, and remote Tailscale inference boxes. Talks to a local llama-server/Ollama over a Unix domain socket, not the network, and ships a sandboxed LuaJIT control plane for custom tools, roles, and hooks.',
+		stack: ['Rust', 'LuaJIT', 'llama.cpp', 'UDS/IPC'],
+		href: 'https://github.com/ST3ALT4/wisp',
+		highlights: [
+			'Daemon targets < 25 MiB idle RSS and < 10 ms CLI round-trip, inspecting live CPU topology and free RAM to pick thread/KV layouts.',
+			'Defaults to Unix domain sockets for llama-server IPC on Linux — no network listener required to run locally.',
+			'Out-of-process sandboxed LuaJIT config layer (wisp.setup) for modular profiles, custom tools/roles, and lifecycle hooks.',
+			'Decouples editors behind an NDJSON-over-UDS IDE protocol (wisp-ide), with wisp.nvim as the reference Neovim client.'
+		]
+	},
+	{
+		slug: 'wispr',
+		name: 'wispr: Voice Control for Remote Linux over Tailscale',
+		tagline: 'On-device speech-to-intent for controlling a Linux box by voice, no cloud.',
+		description:
+			'An Android app plus a small Rust daemon that lets you say "download the ubuntu iso to downloads" and have it happen on a remote Linux machine over Tailscale — with both speech recognition and intent parsing running entirely on the phone.',
+		stack: ['Rust', 'Kotlin/Compose', 'ExecuTorch', 'Tailscale'],
+		href: 'https://github.com/ST3ALT4/wispr',
+		highlights: [
+			'ASR (Whisper-tiny) and intent parsing (Qwen2.5-0.5B) both run on-device via ExecuTorch — no network round-trip to understand a command.',
+			'wisprd never shells out to sudo/su/pkexec and never runs as root, enforced at the command-construction layer as defense in depth.',
+			'A deterministic risk classifier (not model-based) gates anything risky — overwrites, writes outside the workspace root, large downloads, update targets — behind an explicit confirm step.',
+			'Tailscale handles network-layer auth/encryption; a lightweight pairing token on top means wisprd never blindly trusts every peer on the tailnet.'
+		]
+	},
+	{
+		slug: 'flint',
+		name: 'flint: Nix Dev-Shell Generator',
+		tagline: 'Scans a project and generates a minimal Nix flake.nix dev shell.',
+		description:
+			"A Rust CLI that detects a project's languages and dev tools, then writes a flake.nix with explicit pkgs.* references and sane per-toolchain env defaults — so dropping into a reproducible dev shell doesn't mean hand-writing Nix first.",
+		stack: ['Rust', 'Nix'],
+		href: 'https://github.com/ST3ALT4/flint',
+		highlights: [
+			'Detects Python (uv/poetry/pdm/pip/conda), C/C++ (clang/gcc/cmake/meson), Rust, JS/TS, Go, Zig, and Java toolchains, plus tools like just and pre-commit.',
+			'Generates explicit devShells.default with no `with pkgs;` and per-toolchain env defaults (RUST_SRC_PATH, CC=clang, GOTOOLCHAIN=local, JAVA_HOME, etc.).',
+			'Re-runs only touch a managed block (`# flint:managed-start` ... `# flint:managed-end`); hand-added userPackages are always preserved.',
+			'`flint preview` shows the detected stack and the flake.nix it would write without touching the filesystem.'
+		]
+	},
+	{
 		slug: 'crix',
 		name: 'CRIX: Code Runtime & Input eXplorer',
-		tagline: 'Interactive C/C++ execution tracer & debugger driven via DAP & Clang AST.',
+		tagline: 'Multi-language visual code-execution and data-structure explorer.',
 		description:
-			'Advanced debugging tool that auto-compiles C/C++ with clang and drives a live lldb-dap session through a Debug Adapter Protocol client, merging compiler symbol scopes with runtime states.',
-		stack: ['C++17', 'LLVM/Clang', 'LLDB', 'DAP'],
+			'Feed CRIX a C/C++/Rust/Go/Python source file or a LeetCode-style function, and it combines LSP symbol analysis, DAP step-by-step debugging, and name-free topology inference to render an interactive Vulkan + ImGui visualization — or a headless JSON/table trace for CI.',
+		stack: ['C++17', 'Vulkan', 'LLVM/Clang', 'DAP', 'ImGui'],
 		href: 'https://github.com/ST3ALT4/crix',
 		highlights: [
-			'Debugging tool that auto-compiles C/C++ with clang -g -O0 and drives a live lldb-dap debugger through a Debug Adapter Protocol client.',
-			'Records variables, pointers, call stacks, and control flow at every execution step.',
-			'Uses a clangd LSP client for symbol scope and type resolution, merged with runtime values across nested scopes.',
-			'Exports traces as JSON, with a terminal trace mode featuring per-step deltas and interactive step-through.'
+			'Explorer mode renders textbook-quality diagrams — trees, linked lists, arrays/windows, stacks/queues — with a synchronized animation engine and adaptive pacing that slows down on swaps/mutations/calls.',
+			'Arena mode wraps a pasted function or class with an auto-generated harness and testcase JSON, for LeetCode-style step-through.',
+			'Auto-detects the language server (clangd, rust-analyzer, pyright, gopls) for scopes/symbols, and steps real execution via cppdap + lldb-dap.',
+			'Classifies data structures from runtime pointer graphs and mutation behavior — without relying on variable or field names — and exports full traces as JSON.'
 		]
 	},
 	{
@@ -67,9 +112,9 @@ export const projects: Project[] = [
 		stack: ['Go', 'Linux', 'systemd'],
 		href: 'https://github.com/ST3ALT4/dotd',
 		highlights: [
-			'Lightweight Go daemon that sorts incoming files in ~/Downloads by type using an editable JSON configuration (12 default rules).',
-			'Waits for file sizes to stabilise, safely ignores unfinished browser downloads (.crdownload, .part, .tmp), and renames collisions.',
-			'6-command CLI (start, stop, status, install, uninstall, run) with systemd start-on-boot and journald logging.'
+			'Lightweight Go daemon that sorts incoming files in ~/Downloads by type using an editable, nested dotd.conf covering 8 categories — docs, images, audio, video, archives, installers, web, and code.',
+			'Only rescans when something changed, waits for file sizes to stabilise before moving, and safely ignores unfinished browser downloads (.crdownload, .part, .tmp).',
+			'7-command CLI (start, stop, reload, status, install, uninstall, run) with systemd start-on-boot and journald logging.'
 		]
 	}
 ];

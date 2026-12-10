@@ -235,29 +235,6 @@
 		gap: 1.25rem;
 	}
 
-	.hero-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.3rem 0.75rem;
-		border-radius: 9999px;
-		background-color: var(--badge-bg);
-		border: 1px solid var(--badge-border);
-		color: var(--badge-text);
-		font-size: 0.75rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	.status-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background-color: #22c55e;
-		box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
-	}
-
 	.hero-title {
 		font-family: var(--font-mono);
 		font-size: clamp(2.5rem, 5.5vw, 4rem);
@@ -314,7 +291,6 @@
 
 	.btn-primary:hover {
 		filter: brightness(1.1);
-		transform: translateY(-1px);
 	}
 
 	.btn-secondary {
@@ -326,7 +302,6 @@
 	.btn-secondary:hover {
 		background-color: var(--bg-surface);
 		border-color: var(--line-color);
-		transform: translateY(-1px);
 	}
 
 	.btn-icon {
@@ -361,7 +336,6 @@
 		color: var(--text-color);
 		background-color: var(--bg-surface);
 		border-color: var(--line-color);
-		transform: translateY(-1px);
 	}
 
 	/* Portals */
@@ -406,8 +380,6 @@
 
 	.portal-card:hover {
 		border-color: var(--primary-color);
-		transform: translateY(-2px);
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
 	}
 
 	.portal-card-header {

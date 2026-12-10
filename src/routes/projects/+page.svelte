@@ -231,7 +231,6 @@
 	.repo-btn:hover {
 		color: var(--text-color);
 		border-color: var(--line-color);
-		transform: translateY(-1px);
 	}
 
 	.stack-list {

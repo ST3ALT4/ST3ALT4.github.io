@@ -242,7 +242,7 @@
 	}
 
 	.cat-tab.active {
-		color: #0c0b09;
+		color: var(--bg-color);
 		background-color: var(--primary-color);
 		border-color: var(--primary-color);
 		font-weight: 600;

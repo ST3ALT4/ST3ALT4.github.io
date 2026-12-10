@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/400-italic.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
 
 :root {
 	/* Dark Mode (Default) */
@@ -89,7 +94,7 @@ body {
 /* Text Selection */
 ::selection {
 	background-color: var(--primary-color);
-	color: #0c0b09;
+	color: var(--bg-color);
 }
 
 /* Focus styles */
