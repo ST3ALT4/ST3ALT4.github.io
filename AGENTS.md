@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Welcome! This repository contains the personal portfolio and blog for **ST3ALT4** (Anikait), built with **SvelteKit 5**, **TypeScript**, **Tailwind CSS v4**, and **MDSveX**.
+Welcome! This repository contains the personal portfolio and blog for **ST3ALT4** (Ani), built with **SvelteKit 5**, **TypeScript**, **Tailwind CSS v4**, and **MDSveX**.
 
 This file provides guidelines, architecture details, and commands for AI coding assistants working in this repository.
 
@@ -12,7 +12,7 @@ This file provides guidelines, architecture details, and commands for AI coding 
 - **Preprocessors**: [MDSveX](https://mdsvex.pngwn.io/) for markdown blog posts
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) with `@tailwindcss/vite` and `@tailwindcss/typography`
 - **Adapter**: `@sveltejs/adapter-static` (pre-rendered static site output to `build/`)
-- **Theme**: Terminal charcoal/amber palette (`#0c0b09` dark, `#f5f3ee` light, `#d9822b` terminal orange accent) with zero-FOUC theme detector
+- **Theme**: Strict black & white, typography-led editorial design (`#000` / `#fff`, no accent colour) with light/dark toggle and zero-FOUC theme detector
 - **Language**: TypeScript (strict type checking enabled)
 - **Formatting & Linting**: Prettier (with Svelte & Tailwind plugins), ESLint (v9 flat config)
 
@@ -31,17 +31,25 @@ This file provides guidelines, architecture details, and commands for AI coding 
 │   │   ├── components/         # Reusable Svelte components
 │   │   │   ├── BlogCard.svelte
 │   │   │   ├── BlogLayout.svelte
-│   │   │   └── TmuxBar.svelte
+│   │   │   ├── CommandPalette.svelte
+│   │   │   ├── Footer.svelte
+│   │   │   └── Navbar.svelte
+│   │   ├── server/
+│   │   │   └── posts.ts        # Shared blog post metadata loader
+│   │   ├── profile.ts          # Personal bio, SYS.SPEC, skills & certs
+│   │   ├── projects.ts         # Structured project catalog
 │   │   ├── routes.ts           # Navigation route definitions
 │   │   └── types.ts            # Shared TypeScript definitions
 │   └── routes/                 # SvelteKit file-based routing
-│       ├── +layout.svelte      # Root layout (Continuous buffer + TmuxBar)
+│       ├── +layout.server.ts   # Prerendered global posts loader
+│       ├── +layout.svelte      # Root layout (Navbar + CommandPalette + Footer)
 │       ├── +layout.ts          # Prerender configuration
-│       ├── +page.svelte        # Home / Terminal Landing page
-│       ├── +page.ts            # Home loader (queries projects dynamically)
+│       ├── +page.svelte        # Home: hero, selected work, writing, principles
+│       ├── about/              # About, education, skills & certifications
+│       ├── projects/           # Domain-filtered projects catalog
 │       └── blog/
 │           ├── +page.svelte    # Blog directory view with category filter
-│           ├── +page.ts        # Blog index loader
+│           ├── +page.server.ts # Blog index loader
 │           └── [slug]/         # Dynamic blog post route
 ├── static/                     # Static public assets served at root
 ├── svelte.config.js            # Svelte & MDSveX configuration
@@ -81,7 +89,7 @@ Run commands from the repository root:
   description: Short summary for preview cards.
   category: 'tech-blog' # 'tech-blog' | 'life-skills' | 'random-stuff'
   tags: ['project', 'cpp', 'dsa'] # Adding 'project' automatically displays it in $ ls projects/
-  author: Anikait
+  author: Ani
   ---
 
   # Post Content
@@ -97,6 +105,7 @@ Run commands from the repository root:
    - Dynamic components render with `<data.Content />` directly instead of `<svelte:component>`.
 
 2. **Styling & Colors**:
-   - Dark background: `#0c0b09`, light background: `#f5f3ee`.
-   - Accent color: `#d9822b` (dark) / `#c26910` (light).
-   - Single typeface throughout: **JetBrains Mono**.
+   - Monochrome only: tokens `--bg`, `--fg`, `--muted`, `--rule`, `--rule-soft`, `--wash` in `src/app.css` (light: `#fff`/`#000`/`#555`; dark: `#000`/`#fff`/`#a3a3a3`). No accent colour: use size, italic, weight and underline for emphasis.
+   - Typefaces: **Newsreader** (variable serif, `--font-serif`) for headings and body; **JetBrains Mono** (`--font-mono`) for labels, dates, metadata and code.
+   - Layout: 12-column `.split` grid (`.split-aside` label column 1–3, `.split-main` content 4–12), `.section` blocks separated by hairline rules. Shared utilities: `.page`, `.label`, `.display`, `.page-title`, `.lede`, `.link`, `.tabs`/`.tab`.
+   - No cards, pills, badges, shadows or rounded corners.

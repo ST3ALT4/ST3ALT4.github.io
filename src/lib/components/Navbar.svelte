@@ -1,28 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ROUTES } from '$lib/routes';
 
-	let currentTheme = $state<'dark' | 'light'>('dark');
+	interface Props {
+		currentTheme: 'dark' | 'light';
+		onToggleTheme: () => void;
+		onOpenPalette: () => void;
+	}
+
+	let { currentTheme, onToggleTheme, onOpenPalette }: Props = $props();
 	let mobileMenuOpen = $state(false);
 
-	onMount(() => {
-		const theme = document.documentElement.getAttribute('data-theme');
-		if (theme === 'light' || theme === 'dark') {
-			currentTheme = theme;
-		}
-	});
-
-	function toggleTheme() {
-		const next = currentTheme === 'dark' ? 'light' : 'dark';
-		currentTheme = next;
-		document.documentElement.setAttribute('data-theme', next);
-		try {
-			localStorage.setItem('theme', next);
-		} catch {
-			/* ignore */
-		}
-	}
+	const links = [
+		{ href: ROUTES.home, label: 'Index', match: (p: string) => p === '/' },
+		{ href: ROUTES.projects, label: 'Projects', match: (p: string) => p === '/projects' },
+		{ href: ROUTES.blog, label: 'Writing', match: (p: string) => p.startsWith('/blog') },
+		{ href: ROUTES.about, label: 'About', match: (p: string) => p === '/about' }
+	];
 
 	function closeMobileMenu() {
 		mobileMenuOpen = false;
@@ -30,180 +24,73 @@
 </script>
 
 <header class="site-header">
-	<nav class="nav-container" aria-label="Main Navigation">
-		<a href={ROUTES.home} class="brand-link" onclick={closeMobileMenu}>
-			<span class="brand-name">ani</span>
-			<span class="brand-dot">.</span>
+	<nav class="nav" aria-label="Main navigation">
+		<a href={ROUTES.home} class="brand" onclick={closeMobileMenu}>
+			<span class="brand-name">ST3ALT4</span>
+			<span class="brand-handle">Ani</span>
 		</a>
 
-		<div class="nav-links desktop-only">
-			<a href={ROUTES.home} class="nav-item" class:active={page.url.pathname === '/'}> Home </a>
-			<a href={ROUTES.about} class="nav-item" class:active={page.url.pathname === '/about'}>
-				About
-			</a>
-			<a href={ROUTES.projects} class="nav-item" class:active={page.url.pathname === '/projects'}>
-				Projects
-			</a>
-			<a href={ROUTES.blog} class="nav-item" class:active={page.url.pathname.startsWith('/blog')}>
-				Blog
-			</a>
+		<ul class="nav-links desktop-only">
+			{#each links as link (link.href)}
+				<li>
+					<a
+						href={link.href}
+						class="nav-item"
+						aria-current={link.match(page.url.pathname) ? 'page' : undefined}
+					>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
 
+		<div class="nav-tools">
 			<button
 				type="button"
-				class="theme-toggle"
-				onclick={toggleTheme}
+				class="tool"
+				onclick={onOpenPalette}
+				aria-label="Open command palette"
+				title="Quick jump (Ctrl+K or /)"
+			>
+				⌘K
+			</button>
+			<button
+				type="button"
+				class="tool"
+				onclick={onToggleTheme}
 				aria-label="Toggle color theme"
 				title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
 			>
-				{#if currentTheme === 'dark'}
-					<!-- Sun icon -->
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="theme-icon"
-					>
-						<circle cx="12" cy="12" r="5"></circle>
-						<line x1="12" y1="1" x2="12" y2="3"></line>
-						<line x1="12" y1="21" x2="12" y2="23"></line>
-						<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-						<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-						<line x1="1" y1="12" x2="3" y2="12"></line>
-						<line x1="21" y1="12" x2="23" y2="12"></line>
-						<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-						<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-					</svg>
-				{:else}
-					<!-- Moon icon -->
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="theme-icon"
-					>
-						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-					</svg>
-				{/if}
+				{currentTheme === 'dark' ? 'Light' : 'Dark'}
 			</button>
-		</div>
-
-		<div class="mobile-controls mobile-only">
 			<button
 				type="button"
-				class="theme-toggle"
-				onclick={toggleTheme}
-				aria-label="Toggle color theme"
-			>
-				{#if currentTheme === 'dark'}
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="theme-icon"
-					>
-						<circle cx="12" cy="12" r="5"></circle>
-						<line x1="12" y1="1" x2="12" y2="3"></line>
-						<line x1="12" y1="21" x2="12" y2="23"></line>
-						<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-						<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-						<line x1="1" y1="12" x2="3" y2="12"></line>
-						<line x1="21" y1="12" x2="23" y2="12"></line>
-						<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-						<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-					</svg>
-				{:else}
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="theme-icon"
-					>
-						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-					</svg>
-				{/if}
-			</button>
-
-			<button
-				type="button"
-				class="mobile-menu-btn"
+				class="tool mobile-only"
 				onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
 				aria-label="Toggle navigation menu"
 				aria-expanded={mobileMenuOpen}
 			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="menu-icon"
-				>
-					{#if mobileMenuOpen}
-						<line x1="18" y1="6" x2="6" y2="18"></line>
-						<line x1="6" y1="6" x2="18" y2="18"></line>
-					{:else}
-						<line x1="3" y1="12" x2="21" y2="12"></line>
-						<line x1="3" y1="6" x2="21" y2="6"></line>
-						<line x1="3" y1="18" x2="21" y2="18"></line>
-					{/if}
-				</svg>
+				{mobileMenuOpen ? 'Close' : 'Menu'}
 			</button>
 		</div>
 	</nav>
 
 	{#if mobileMenuOpen}
-		<div class="mobile-drawer mobile-only">
-			<a
-				href={ROUTES.home}
-				class="mobile-nav-item"
-				class:active={page.url.pathname === '/'}
-				onclick={closeMobileMenu}
-			>
-				Home
-			</a>
-			<a
-				href={ROUTES.about}
-				class="mobile-nav-item"
-				class:active={page.url.pathname === '/about'}
-				onclick={closeMobileMenu}
-			>
-				About
-			</a>
-			<a
-				href={ROUTES.projects}
-				class="mobile-nav-item"
-				class:active={page.url.pathname === '/projects'}
-				onclick={closeMobileMenu}
-			>
-				Projects
-			</a>
-			<a
-				href={ROUTES.blog}
-				class="mobile-nav-item"
-				class:active={page.url.pathname.startsWith('/blog')}
-				onclick={closeMobileMenu}
-			>
-				Blog
-			</a>
-		</div>
+		<ul class="drawer mobile-only">
+			{#each links as link, i (link.href)}
+				<li>
+					<a
+						href={link.href}
+						class="drawer-item"
+						aria-current={link.match(page.url.pathname) ? 'page' : undefined}
+						onclick={closeMobileMenu}
+					>
+						<span class="drawer-idx">0{i + 1}</span>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
 	{/if}
 </header>
 
@@ -212,183 +99,125 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		width: 100%;
-		background-color: var(--header-bg);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--line-color);
-		transition: border-color 0.2s ease;
+		background-color: var(--bg);
+		border-bottom: 1px solid var(--rule);
 	}
 
-	.nav-container {
-		width: 100%;
-		padding: 0.85rem 1.5rem;
+	.nav {
+		max-width: var(--page-max);
+		margin: 0 auto;
+		padding: 0 var(--gutter);
+		height: 3.75rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 1.5rem;
 	}
 
-	@media (min-width: 768px) {
-		.nav-container {
-			padding: 0.85rem 2.5rem;
-		}
-	}
-
-	@media (min-width: 1280px) {
-		.nav-container {
-			padding: 0.85rem 3.5rem;
-		}
-	}
-
-	.brand-link {
-		display: inline-flex;
+	.brand {
+		display: flex;
 		align-items: baseline;
-		font-family: var(--font-mono);
-		font-weight: 700;
-		font-size: 1.15rem;
-		color: var(--text-color);
+		gap: 0.6rem;
+		color: var(--fg);
 		text-decoration: none;
+	}
+
+	.brand-name {
+		font-family: var(--font-serif);
+		font-size: 1.35rem;
+		font-weight: 500;
 		letter-spacing: -0.02em;
 	}
 
-	.brand-dot {
-		color: var(--primary-color);
+	.brand-handle {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		color: var(--muted);
 	}
 
 	.nav-links {
-		display: flex;
-		align-items: center;
+		list-style: none;
+		margin: 0 auto 0 0;
+		padding: 0 0 0 2rem;
 		gap: 1.75rem;
 	}
 
-	.nav-item {
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: var(--text-muted);
+	.nav-item,
+	.tool {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
 		text-decoration: none;
-		position: relative;
 		padding: 0.25rem 0;
-		transition: color 0.15s ease;
+		border-bottom: 1px solid transparent;
 	}
 
 	.nav-item:hover,
-	.nav-item.active {
-		color: var(--text-color);
+	.tool:hover {
+		color: var(--fg);
 	}
 
-	.nav-item.active {
-		font-weight: 600;
-		color: var(--primary-color);
+	.nav-item[aria-current='page'] {
+		color: var(--fg);
+		border-bottom-color: var(--fg);
 	}
 
-	.nav-item.active::after {
-		content: '';
-		position: absolute;
-		bottom: -2px;
-		left: 0;
-		right: 0;
-		height: 2px;
-		background-color: var(--primary-color);
-		border-radius: 1px;
-	}
-
-	.theme-toggle {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 34px;
-		height: 34px;
-		border-radius: 6px;
-		border: 1px solid var(--card-border);
-		background-color: var(--card-bg);
-		color: var(--text-muted);
-		cursor: pointer;
-		transition: all 0.15s ease;
-		padding: 0;
-	}
-
-	.theme-toggle:hover {
-		color: var(--text-color);
-		border-color: var(--line-color);
-		background-color: var(--bg-surface);
-	}
-
-	.theme-icon {
-		width: 16px;
-		height: 16px;
-	}
-
-	.mobile-controls {
+	.nav-tools {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 1.25rem;
 	}
 
-	.mobile-menu-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 34px;
-		height: 34px;
-		border-radius: 6px;
-		border: 1px solid var(--card-border);
-		background-color: var(--card-bg);
-		color: var(--text-muted);
+	.tool {
+		appearance: none;
+		background: none;
+		border-top: none;
+		border-left: none;
+		border-right: none;
 		cursor: pointer;
-		padding: 0;
 	}
 
-	.mobile-menu-btn:hover {
-		color: var(--text-color);
+	.drawer {
+		list-style: none;
+		margin: 0;
+		padding: 0.5rem var(--gutter) 1.5rem;
+		border-top: 1px solid var(--rule-soft);
 	}
 
-	.menu-icon {
-		width: 18px;
-		height: 18px;
-	}
-
-	.mobile-drawer {
+	.drawer-item {
 		display: flex;
-		flex-direction: column;
-		padding: 0.75rem 1.5rem 1.25rem;
-		background-color: var(--bg-surface);
-		border-bottom: 1px solid var(--line-color);
-		gap: 0.5rem;
-	}
-
-	.mobile-nav-item {
-		padding: 0.6rem 0.75rem;
-		border-radius: 6px;
-		font-size: 0.95rem;
-		font-weight: 500;
-		color: var(--text-muted);
+		align-items: baseline;
+		gap: 1rem;
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--rule-soft);
+		font-family: var(--font-serif);
+		font-size: 1.75rem;
+		letter-spacing: -0.02em;
+		color: var(--fg);
 		text-decoration: none;
-		transition: all 0.15s ease;
 	}
 
-	.mobile-nav-item:hover,
-	.mobile-nav-item.active {
-		color: var(--text-color);
-		background-color: var(--card-bg);
+	.drawer-item[aria-current='page'] {
+		font-style: italic;
 	}
 
-	.mobile-nav-item.active {
-		color: var(--primary-color);
-		font-weight: 600;
+	.drawer-idx {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--muted);
 	}
 
 	.desktop-only {
 		display: none;
 	}
 
-	.mobile-only {
-		display: flex;
-	}
-
-	@media (min-width: 640px) {
+	@media (min-width: 768px) {
 		.desktop-only {
 			display: flex;
 		}
-
 		.mobile-only {
 			display: none;
 		}

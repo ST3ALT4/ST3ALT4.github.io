@@ -15,11 +15,18 @@ export interface Certification {
 	description: string;
 }
 
+export interface SystemSpecItem {
+	key: string;
+	value: string;
+}
+
 export interface Profile {
 	name: string;
-	fullName?: string;
+	fullName: string;
+	handle: string;
 	headline: string;
 	bio: string;
+	systemSpecs: SystemSpecItem[];
 	links: {
 		github: string;
 		email: string;
@@ -32,9 +39,17 @@ export interface Profile {
 
 export const profile: Profile = {
 	name: 'Ani',
-	fullName: 'Anikait',
-	headline: 'Electronics & Computer Engineering student',
-	bio: 'I enjoy exploring stuff which shines in a highly constraint enviroment or something in which speed is everything weather it is software or digital electronics which means i enjoy working with Low Level Programming/ Systems Programming, High Performance Computing or even highly efficient AI models. \n I daily drive an Arch btw! and currently trying to setup a nix machine and try some experiments with it.',
+	fullName: 'Ani',
+	handle: 'ST3ALT4',
+	headline: 'Electronics & Computer Engineering · Systems, Edge AI & Silicon',
+	bio: 'I enjoy exploring systems that shine in tightly constrained environments or where speed is everything—whether in low-level software, GPU computing, or digital electronics. I daily drive Arch Linux btw, and I am currently migrating my workflow to Nix.',
+	systemSpecs: [
+		{ key: 'HOST', value: 'Arch Linux → Nix' },
+		{ key: 'EDITOR', value: 'Neovim' },
+		{ key: 'FOCUS', value: 'Systems · Edge AI · Silicon' },
+		{ key: 'SCHOOL', value: "TIET '27 (B.E. ECE)" },
+		{ key: 'STACK', value: 'Rust · C++ · CUDA · Verilog' }
+	],
 	links: {
 		github: 'https://github.com/ST3ALT4',
 		email: 'mailto:anikait.work@gmail.com'
@@ -47,28 +62,19 @@ export const profile: Profile = {
 	skills: [
 		{
 			area: 'Languages',
-			technologies: ['C', 'C++', 'Python', 'Rust', 'Go', 'SQL']
+			technologies: ['C', 'C++', 'Rust', 'Python', 'Go', 'SQL']
 		},
 		{
 			area: 'Embedded & RTOS',
-			technologies: [
-				'ESP32',
-				'NVIDIA Jetson Nano',
-				'Arduino',
-			]
+			technologies: ['ESP32', 'NVIDIA Jetson Nano', 'FreeRTOS', 'Arduino']
 		},
 		{
 			area: 'Debugging & Profiling',
-			technologies: [
-				'GDB',
-				'LLDB',
-				'LLVM/Clang',
-				'Nsight Systems'
-			]
+			technologies: ['GDB', 'LLDB', 'LLVM/Clang', 'Nsight Systems']
 		},
 		{
 			area: 'Systems & Build Tools',
-			technologies: ['Linux', 'Docker', 'Kubernetes', 'Git', 'Make', 'CMake']
+			technologies: ['Linux', 'Nix', 'Docker', 'Kubernetes', 'Git', 'Make', 'CMake']
 		},
 		{
 			area: 'GPU & Performance',
@@ -88,8 +94,8 @@ export const profile: Profile = {
 		},
 		{
 			area: 'Hardware Design',
-			technologies: ['Verilog, System Verilog, KLayout, Verilator, KiCAD']
-		},
+			technologies: ['Verilog', 'SystemVerilog', 'KLayout', 'Verilator', 'KiCAD']
+		}
 	],
 	certifications: [
 		{
@@ -119,6 +125,7 @@ export const profile: Profile = {
 		'GPU computing',
 		'Edge AI',
 		'Embedded firmware',
-		'Developer tooling'
+		'Developer tooling',
+		'Digital electronics'
 	]
 };

@@ -1,11 +1,19 @@
+export type ProjectDomain = 'systems' | 'gpu-ai' | 'embedded';
+
 export type Project = {
 	slug: string;
 	name: string;
+	shortName: string;
+	domain: ProjectDomain;
 	tagline: string;
 	description: string;
 	stack: string[];
+	metrics?: string[];
+	pipeline?: string;
+	blogSlug?: string;
 	href?: string;
 	highlights: string[];
+	featured?: boolean;
 };
 
 export type BlogCategory = 'tech-blog' | 'life-skills' | 'random-stuff';
@@ -29,7 +37,7 @@ export const BLOG_CATEGORIES: CategoryInfo[] = [
 	},
 	{
 		slug: 'random-stuff',
-		title: 'random stuff',
+		title: 'Random stuff',
 		description: 'Curiosities, experiments, and interesting finds'
 	}
 ];
@@ -42,4 +50,5 @@ export interface BlogPostMeta {
 	tags: string[];
 	author?: string;
 	category?: BlogCategory;
+	readingTime?: string;
 }

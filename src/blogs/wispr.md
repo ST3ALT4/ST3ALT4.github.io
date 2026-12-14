@@ -4,7 +4,7 @@ date: '2026-12-03'
 description: wispr pushes speech recognition and intent parsing onto the phone itself, so voice commands never leave the device to be understood.
 category: 'tech-blog'
 tags: ['privacy', 'android', 'rust', 'on-device-ml']
-author: Anikait
+author: Ani
 ---
 
 I wanted to say "download the ubuntu iso to downloads" at my phone and have it happen on a machine at home, without opening an SSH session first. That's a small, solvable problem. The part I actually cared about was _where the understanding happens_ — I didn't want a phrase like that leaving the phone as raw audio before anyone decided what to do with it. So `wispr` does both speech recognition and intent parsing on-device, and only sends a small structured command over the network.

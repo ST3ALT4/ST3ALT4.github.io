@@ -31,6 +31,11 @@
 		}
 	}
 
+	function categoryCount(slug: string): number {
+		if (slug === 'all') return data.posts.length;
+		return data.posts.filter((p) => p.category === slug).length;
+	}
+
 	let filteredPosts = $derived.by(() => {
 		let list = data.posts;
 		if (selectedCategory !== 'all') {
@@ -50,67 +55,50 @@
 </script>
 
 <svelte:head>
-	<title>Writing — {profile.name}</title>
+	<title>Writing — {profile.handle}</title>
 	<meta
 		name="description"
 		content="Articles, technical notes, and logs on systems programming, compilers, and hardware."
 	/>
 </svelte:head>
 
-<div class="blog-index-container">
-	<header class="blog-header">
-		<h1 class="blog-title">Writing</h1>
-		<p class="blog-subtitle">
-			Technical articles, compiler explorations, productivity notes, and engineering logs.
+<div class="page">
+	<header class="page-head">
+		<p class="label">Writing — {data.posts.length}</p>
+		<h1 class="page-title">Notes <em>&amp;</em> logs</h1>
+		<p class="lede">
+			Architecture notes on local-first systems, Nix tooling, on-device ML, and engineering habits.
 		</p>
 	</header>
 
-	<!-- Filter & Search Controls -->
-	<div class="blog-controls">
-		<div class="category-tabs" role="tablist" aria-label="Article categories">
+	<div class="controls">
+		<div class="tabs" role="tablist" aria-label="Article categories">
 			<button
 				type="button"
-				class="cat-tab"
-				class:active={selectedCategory === 'all'}
+				class="tab"
 				onclick={() => selectCategory('all')}
 				role="tab"
 				aria-selected={selectedCategory === 'all'}
 			>
-				All
+				All<sup>{categoryCount('all')}</sup>
 			</button>
 			{#each BLOG_CATEGORIES as cat (cat.slug)}
 				<button
 					type="button"
-					class="cat-tab"
-					class:active={selectedCategory === cat.slug}
+					class="tab"
 					onclick={() => selectCategory(cat.slug)}
 					role="tab"
 					aria-selected={selectedCategory === cat.slug}
 				>
-					{cat.title}
+					{cat.title}<sup>{categoryCount(cat.slug)}</sup>
 				</button>
 			{/each}
 		</div>
 
-		<div class="search-box">
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="16"
-				height="16"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				class="search-icon"
-			>
-				<circle cx="11" cy="11" r="8"></circle>
-				<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-			</svg>
+		<div class="search">
 			<input
 				type="text"
-				placeholder="Search posts or tags..."
+				placeholder="Search posts or tags"
 				bind:value={searchQuery}
 				class="search-input"
 				aria-label="Search posts"
@@ -118,232 +106,102 @@
 			{#if searchQuery}
 				<button
 					type="button"
-					class="search-clear"
+					class="label text-button"
 					onclick={() => (searchQuery = '')}
 					aria-label="Clear search query"
 				>
-					✕
+					Clear
 				</button>
 			{/if}
 		</div>
 	</div>
 
-	<!-- Posts List -->
-	<main class="posts-section">
+	<div class="posts">
 		{#if filteredPosts.length > 0}
-			<div class="posts-grid">
-				{#each filteredPosts as post (post.slug)}
-					<BlogCard {...post} />
-				{/each}
-			</div>
+			{#each filteredPosts as post (post.slug)}
+				<BlogCard {...post} />
+			{/each}
 		{:else}
-			<div class="empty-state">
-				<p class="empty-title">No articles found</p>
-				<p class="empty-desc">
-					No posts match your current search criteria. Try a different keyword or category.
-				</p>
+			<div class="empty">
+				<p class="empty-title">Nothing here.</p>
+				<p class="empty-desc">No posts match that search. Try another keyword or category.</p>
 				<button
 					type="button"
-					class="reset-btn"
+					class="label text-button reset"
 					onclick={() => {
 						selectedCategory = 'all';
 						searchQuery = '';
 					}}
 				>
-					Clear filters
+					Clear filters →
 				</button>
 			</div>
 		{/if}
-	</main>
+	</div>
 </div>
 
 <style>
-	.blog-index-container {
-		max-width: 64rem;
-		margin: 0 auto;
-		padding: 3rem 1.5rem 5rem;
-		width: 100%;
-		display: flex;
-		flex-direction: column;
-		gap: 2.5rem;
+	.page-title em {
+		font-style: italic;
 	}
 
-	@media (min-width: 768px) {
-		.blog-index-container {
-			padding: 4rem 2.5rem 6rem;
-		}
-	}
-
-	@media (min-width: 1280px) {
-		.blog-index-container {
-			padding: 4.5rem 3.5rem 6.5rem;
-		}
-	}
-
-	.blog-header {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.blog-title {
-		margin: 0;
-		font-size: clamp(2.25rem, 5vw, 3rem);
-		font-weight: 800;
-		color: var(--text-color);
-		letter-spacing: -0.02em;
-	}
-
-	.blog-subtitle {
-		margin: 0;
-		font-size: 1.05rem;
-		color: var(--text-muted);
-		max-width: 60ch;
-		line-height: 1.6;
-	}
-
-	.blog-controls {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		padding-bottom: 1.5rem;
-		border-bottom: 1px solid var(--line-color);
-	}
-
-	@media (min-width: 640px) {
-		.blog-controls {
-			flex-direction: row;
-			justify-content: space-between;
-			align-items: center;
-		}
-	}
-
-	.category-tabs {
+	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem 3rem;
+		margin-top: clamp(2.5rem, 6vw, 4rem);
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--rule);
 	}
 
-	.cat-tab {
-		font-size: 0.85rem;
-		font-weight: 500;
-		padding: 0.35rem 0.75rem;
-		border-radius: 6px;
-		background: transparent;
-		border: 1px solid var(--line-color);
-		color: var(--text-muted);
-		cursor: pointer;
-		transition: all 0.15s ease;
-	}
-
-	.cat-tab:hover {
-		color: var(--text-color);
-		background-color: var(--bg-raised);
-	}
-
-	.cat-tab.active {
-		color: var(--bg-color);
-		background-color: var(--primary-color);
-		border-color: var(--primary-color);
-		font-weight: 600;
-	}
-
-	.search-box {
-		position: relative;
+	.search {
 		display: flex;
-		align-items: center;
-		min-width: 240px;
-	}
-
-	.search-icon {
-		position: absolute;
-		left: 0.75rem;
-		color: var(--text-muted);
-		pointer-events: none;
+		align-items: baseline;
+		gap: 1rem;
+		flex: 0 1 18rem;
 	}
 
 	.search-input {
-		width: 100%;
-		padding: 0.45rem 2rem 0.45rem 2.25rem;
-		font-size: 0.88rem;
-		color: var(--text-color);
-		background-color: var(--bg-surface);
-		border: 1px solid var(--line-color);
-		border-radius: 6px;
+		flex: 1;
+		min-width: 0;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--rule-soft);
+		border-radius: 0;
+		padding: 0.25rem 0;
+		color: var(--fg);
+		font-family: var(--font-serif);
+		font-size: 1.05rem;
+		font-style: italic;
 		outline: none;
-		transition: border-color 0.15s ease;
 	}
 
 	.search-input:focus {
-		border-color: var(--primary-color);
+		border-bottom-color: var(--fg);
 	}
 
-	.search-clear {
-		position: absolute;
-		right: 0.6rem;
-		background: none;
-		border: none;
-		color: var(--text-muted);
-		font-size: 0.85rem;
-		cursor: pointer;
-		padding: 0.2rem;
+	.search-input::placeholder {
+		color: var(--muted);
 	}
 
-	.search-clear:hover {
-		color: var(--text-color);
+	.text-button:hover {
+		color: var(--fg);
 	}
 
-	.posts-section {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.posts-grid {
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-	}
-
-	.empty-state {
-		text-align: center;
-		padding: 4rem 1.5rem;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-		background-color: var(--bg-surface);
-		border: 1px dashed var(--line-color);
-		border-radius: 8px;
+	.empty {
+		padding: 4rem 0;
 	}
 
 	.empty-title {
+		font-size: var(--step-3);
+		letter-spacing: -0.02em;
 		margin: 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		color: var(--text-color);
 	}
 
 	.empty-desc {
-		margin: 0;
-		font-size: 0.92rem;
-		color: var(--text-muted);
-		max-width: 45ch;
-	}
-
-	.reset-btn {
-		margin-top: 0.5rem;
-		padding: 0.45rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--text-color);
-		background-color: var(--bg-raised);
-		border: 1px solid var(--line-bright);
-		border-radius: 6px;
-		cursor: pointer;
-		transition: all 0.15s ease;
-	}
-
-	.reset-btn:hover {
-		border-color: var(--primary-color);
+		color: var(--muted);
+		margin: 0.5rem 0 1.25rem;
 	}
 </style>

@@ -1,26 +1,27 @@
 <script lang="ts">
 	import { profile } from '$lib/profile';
-	import { ROUTES } from '$lib/routes';
 
 	const currentYear = new Date().getFullYear();
 </script>
 
 <footer class="site-footer">
-	<div class="footer-container">
-		<div class="footer-meta">
-			<p class="copyright">
-				© {currentYear}
-				{profile.name}. All rights reserved.
-			</p>
-			<p class="colophon">Static, secure, and lightweight. Built with SvelteKit & Tailwind CSS.</p>
-		</div>
+	<div class="footer-inner">
+		<p class="signoff">
+			Building something small and fast?
+			<a href={profile.links.email} class="link"><em>Say hello.</em></a>
+		</p>
 
-		<div class="footer-links">
-			<a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="footer-link">
-				GitHub
-			</a>
-			<a href={profile.links.email} class="footer-link"> Email </a>
-			<a href={ROUTES.blog} class="footer-link"> Writing </a>
+		<div class="footer-row">
+			<p class="label">© {currentYear} {profile.handle} — {profile.fullName}</p>
+			<ul class="footer-links">
+				<li>
+					<a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="label">
+						GitHub ↗
+					</a>
+				</li>
+				<li><a href={profile.links.email} class="label">Email</a></li>
+				<li><span class="label">Press ⌘K or / to jump</span></li>
+			</ul>
 		</div>
 	</div>
 </footer>
@@ -28,75 +29,48 @@
 <style>
 	.site-footer {
 		width: 100%;
-		border-top: 1px solid var(--line-color);
 		margin-top: auto;
-		background-color: var(--bg-surface);
+		border-top: 1px solid var(--rule);
 	}
 
-	.footer-container {
-		width: 100%;
-		padding: 2.5rem 1.5rem;
+	.footer-inner {
+		max-width: var(--page-max);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter) 2rem;
+	}
+
+	.signoff {
+		font-family: var(--font-serif);
+		font-size: var(--step-3);
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		max-width: 22ch;
+		margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+	}
+
+	.footer-row {
 		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		align-items: flex-start;
-	}
-
-	@media (min-width: 640px) {
-		.footer-container {
-			flex-direction: row;
-			align-items: center;
-		}
-	}
-
-	@media (min-width: 768px) {
-		.footer-container {
-			padding: 2.5rem 2.5rem;
-		}
-	}
-
-	@media (min-width: 1280px) {
-		.footer-container {
-			padding: 2.5rem 3.5rem;
-		}
-	}
-
-	.footer-meta {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.copyright {
-		margin: 0;
-		font-size: 0.875rem;
-		font-weight: 500;
-		color: var(--text-color);
-	}
-
-	.colophon {
-		margin: 0;
-		font-size: 0.8rem;
-		color: var(--text-muted);
+		gap: 1rem 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rule-soft);
 	}
 
 	.footer-links {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: flex;
-		align-items: center;
 		flex-wrap: wrap;
-		gap: 1.25rem;
+		gap: 0.5rem 1.5rem;
 	}
 
-	.footer-link {
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--text-muted);
+	.footer-links a {
 		text-decoration: none;
-		transition: color 0.15s ease;
 	}
 
-	.footer-link:hover {
-		color: var(--primary-color);
+	.footer-links a:hover {
+		color: var(--fg);
 	}
 </style>

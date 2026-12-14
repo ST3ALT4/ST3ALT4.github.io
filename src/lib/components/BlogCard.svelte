@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { BlogPostMeta } from '$lib/types';
+	import { BLOG_CATEGORIES, type BlogPostMeta } from '$lib/types';
+	import { ROUTES } from '$lib/routes';
 
 	let { title, date, tags = [], slug, description, category }: BlogPostMeta = $props();
 
@@ -11,121 +12,93 @@
 			: parsed.toLocaleDateString('en-US', {
 					year: 'numeric',
 					month: 'short',
-					day: 'numeric'
+					day: '2-digit'
 				});
 	});
+
+	let categoryTitle = $derived(BLOG_CATEGORIES.find((c) => c.slug === category)?.title);
+	let visibleTags = $derived(tags.filter((t) => t !== 'project'));
 </script>
 
-<article class="post-card">
-	<div class="card-meta">
-		{#if category}
-			<span class="category-pill">{category}</span>
-		{/if}
+<a href={ROUTES.blogPost(slug)} class="post-row">
+	<div class="post-meta">
 		{#if formattedDate}
-			<time datetime={date} class="post-date">{formattedDate}</time>
+			<time datetime={date} class="label">{formattedDate}</time>
+		{/if}
+		{#if categoryTitle}
+			<span class="label">{categoryTitle}</span>
 		{/if}
 	</div>
 
-	<a href={`/blog/${slug}`} class="post-title-link">
+	<div class="post-body">
 		<h3 class="post-title">{title}</h3>
-	</a>
-
-	{#if description}
-		<p class="post-desc">{description}</p>
-	{/if}
-
-	{#if tags && tags.length > 0}
-		<div class="tags-row">
-			{#each tags as tag (tag)}
-				<span class="tag-chip">#{tag}</span>
-			{/each}
-		</div>
-	{/if}
-</article>
+		{#if description}
+			<p class="post-desc">{description}</p>
+		{/if}
+		{#if visibleTags.length > 0}
+			<p class="post-tags label">{visibleTags.join(' · ')}</p>
+		{/if}
+	</div>
+</a>
 
 <style>
-	.post-card {
+	.post-row {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem 2rem;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--rule-soft);
+		color: var(--fg);
+		text-decoration: none;
+	}
+
+	@media (min-width: 768px) {
+		.post-row {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		.post-meta {
+			grid-column: 1 / span 3;
+		}
+		.post-body {
+			grid-column: 4 / span 9;
+		}
+	}
+
+	.post-meta {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
-		padding: 1.25rem;
-		background-color: var(--bg-surface);
-		border: 1px solid var(--line-color);
-		border-radius: 8px;
-		transition:
-			border-color 0.15s ease,
-			box-shadow 0.15s ease;
-	}
-
-	.post-card:hover {
-		border-color: var(--primary-color);
-	}
-
-	.card-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		font-size: 0.8rem;
-	}
-
-	.category-pill {
-		display: inline-block;
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--primary-color);
-		background-color: var(--primary-muted);
-		padding: 0.15rem 0.5rem;
-		border-radius: 4px;
-	}
-
-	.post-date {
-		color: var(--text-muted);
-		font-size: 0.825rem;
-	}
-
-	.post-title-link {
-		text-decoration: none;
-		color: inherit;
+		gap: 0.15rem;
+		padding-top: 0.45rem;
 	}
 
 	.post-title {
+		font-family: var(--font-serif);
+		font-size: var(--step-2);
+		font-weight: 400;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
 		margin: 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		color: var(--text-color);
-		letter-spacing: -0.01em;
-		transition: color 0.15s ease;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+		transition: text-decoration-color 0.15s ease;
 	}
 
-	.post-card:hover .post-title {
-		color: var(--primary-color);
+	.post-row:hover .post-title {
+		text-decoration-color: currentColor;
 	}
 
 	.post-desc {
-		margin: 0;
-		font-size: 0.92rem;
-		color: var(--text-muted);
-		line-height: 1.6;
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+		max-width: 58ch;
+		line-height: 1.55;
 	}
 
-	.tags-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.25rem;
-	}
-
-	.tag-chip {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--text-muted);
-		background-color: var(--bg-raised);
-		padding: 0.1rem 0.4rem;
-		border-radius: 4px;
-		border: 1px solid var(--line-color);
+	.post-tags {
+		margin-top: 0.85rem;
+		text-transform: none;
+		letter-spacing: 0.02em;
 	}
 </style>

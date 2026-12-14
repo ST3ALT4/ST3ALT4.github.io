@@ -4,7 +4,7 @@ date: '2026-11-25'
 description: Notes on wisp, a local-first Rust coding-agent harness built around a CPU budget instead of a GPU budget.
 category: 'tech-blog'
 tags: ['rust', 'agents', 'local-first', 'llm']
-author: Anikait
+author: Ani
 ---
 
 Most coding agents assume you have a frontier model sitting behind an API key. I don't want that assumption baked into my workflow — partly because I like owning the tools I depend on, and partly because sending every file I'm editing to someone else's server is a habit I'd rather not get used to. So I built `wisp`: a local-first Rust agent harness designed around a CPU budget, not a GPU budget.

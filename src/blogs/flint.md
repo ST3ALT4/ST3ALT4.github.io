@@ -4,7 +4,7 @@ date: '2026-12-08'
 description: flint scans a project and generates a minimal Nix dev shell, so switching projects doesn't mean rewriting the same flake by hand every time.
 category: 'tech-blog'
 tags: ['nix', 'rust', 'tooling']
-author: Anikait
+author: Ani
 ---
 
 I'm in the middle of moving my daily setup to Nix, and the one thing that kept slowing me down wasn't Nix itself — it was writing the same `flake.nix` boilerplate for every project. A Rust crate needs `RUST_SRC_PATH` for rust-analyzer. A `uv`-managed Python project wants `UV_PYTHON_DOWNLOADS=never`. A C project wants `CC=clang` if that's the toolchain you actually use. None of that is hard, it's just repetitive enough that I was copy-pasting old flakes between repos and manually fixing the parts that didn't apply. So I wrote `flint` to do the scanning and writing for me.

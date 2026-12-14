@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ROUTES } from '$lib/routes';
+	import { BLOG_CATEGORIES } from '$lib/types';
 
 	interface Props {
 		title?: string;
@@ -24,40 +25,42 @@
 					day: 'numeric'
 				});
 	});
+
+	let categoryTitle = $derived(BLOG_CATEGORIES.find((c) => c.slug === category)?.title ?? category);
 </script>
 
-<article class="article-container">
+<article id="top" class="article page">
 	<header class="article-header">
-		<a href={ROUTES.blog} class="back-link">
-			<span class="back-arrow">←</span>
-			<span>Back to writing</span>
-		</a>
+		<a href={ROUTES.blog} class="label back-link">← Writing</a>
 
-		{#if category}
-			<span class="category-badge">{category}</span>
+		{#if categoryTitle}
+			<p class="label kicker">{categoryTitle}</p>
 		{/if}
 
 		{#if title}
 			<h1 class="article-title">{title}</h1>
 		{/if}
 
-		<div class="article-meta">
-			{#if formattedDate}
-				<time datetime={date} class="meta-date">{formattedDate}</time>
-			{/if}
+		<dl class="article-meta">
 			{#if author}
-				<span class="meta-sep">·</span>
-				<span class="meta-author">By {author}</span>
+				<div>
+					<dt class="label">Author</dt>
+					<dd>{author}</dd>
+				</div>
 			{/if}
-		</div>
-
-		{#if tags && tags.length > 0}
-			<div class="tags-container">
-				{#each tags as tag (tag)}
-					<span class="tag-chip">#{tag}</span>
-				{/each}
-			</div>
-		{/if}
+			{#if formattedDate}
+				<div>
+					<dt class="label">Published</dt>
+					<dd><time datetime={date}>{formattedDate}</time></dd>
+				</div>
+			{/if}
+			{#if tags && tags.length > 0}
+				<div>
+					<dt class="label">Tags</dt>
+					<dd class="mono">{tags.join(', ')}</dd>
+				</div>
+			{/if}
+		</dl>
 	</header>
 
 	<div class="article-body prose">
@@ -65,110 +68,70 @@
 	</div>
 
 	<footer class="article-footer">
-		<a href={ROUTES.blog} class="back-link">
-			<span class="back-arrow">←</span>
-			<span>Back to all posts</span>
-		</a>
+		<a href={ROUTES.blog} class="label back-link">← All writing</a>
+		<a href="#top" class="label back-link">Top ↑</a>
 	</footer>
 </article>
 
 <style>
-	.article-container {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: 2.5rem 1.25rem 4rem;
-		width: 100%;
-	}
-
 	.article-header {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		margin-bottom: 2.5rem;
-		padding-bottom: 2rem;
-		border-bottom: 1px solid var(--line-color);
+		max-width: 56rem;
 	}
 
 	.back-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 500;
-		color: var(--text-muted);
 		text-decoration: none;
-		margin-bottom: 0.5rem;
-		transition: color 0.15s ease;
 	}
 
 	.back-link:hover {
-		color: var(--primary-color);
+		color: var(--fg);
 	}
 
-	.back-arrow {
-		font-size: 1.1em;
-	}
-
-	.category-badge {
-		align-self: flex-start;
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--primary-color);
-		background-color: var(--primary-muted);
-		padding: 0.15rem 0.5rem;
-		border-radius: 4px;
+	.kicker {
+		margin-top: clamp(2.5rem, 6vw, 4rem);
 	}
 
 	.article-title {
-		margin: 0;
-		font-size: clamp(2rem, 4vw, 2.75rem);
-		font-weight: 700;
-		color: var(--text-color);
-		line-height: 1.2;
-		letter-spacing: -0.02em;
+		font-family: var(--font-serif);
+		font-size: var(--step-4);
+		font-weight: 400;
+		line-height: 1.02;
+		letter-spacing: -0.03em;
+		margin: 0.75rem 0 0;
+		text-wrap: balance;
 	}
 
 	.article-meta {
 		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.875rem;
-		color: var(--text-muted);
-	}
-
-	.meta-sep {
-		color: var(--line-bright);
-	}
-
-	.tags-container {
-		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.25rem;
+		gap: 1rem 3rem;
+		margin: 2.5rem 0 0;
+		padding: 1rem 0 0;
+		border-top: 1px solid var(--rule);
 	}
 
-	.tag-chip {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--text-muted);
-		background-color: var(--bg-raised);
-		padding: 0.1rem 0.45rem;
-		border-radius: 4px;
-		border: 1px solid var(--line-color);
+	.article-meta dd {
+		margin: 0.2rem 0 0;
+		font-size: 1rem;
+	}
+
+	.article-meta dd.mono {
+		font-size: var(--step--1);
 	}
 
 	.article-body {
-		width: 100%;
-		font-size: 1.05rem;
-		line-height: 1.8;
+		margin-top: clamp(3rem, 7vw, 5rem);
+	}
+
+	.article-body :global(> :first-child) {
+		margin-top: 0;
 	}
 
 	.article-footer {
-		margin-top: 3.5rem;
-		padding-top: 2rem;
-		border-top: 1px solid var(--line-color);
+		display: flex;
+		justify-content: space-between;
+		max-width: var(--measure);
+		margin-top: 4rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rule);
 	}
 </style>

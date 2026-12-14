@@ -1,449 +1,355 @@
 <script lang="ts">
 	import { profile } from '$lib/profile';
+	import { projects } from '$lib/projects';
 	import { ROUTES } from '$lib/routes';
+	import type { BlogPostMeta } from '$lib/types';
+	import BlogCard from '$lib/components/BlogCard.svelte';
+
+	interface Props {
+		data: { posts: BlogPostMeta[] };
+	}
+
+	let { data }: Props = $props();
+
+	let featuredProjects = $derived(projects.filter((p) => p.featured));
+	let recentPosts = $derived(data.posts.slice(0, 4));
+
+	const principles = [
+		{
+			title: 'Constraint as design',
+			body: 'Targets like < 25 MiB idle RSS, < 10 ms CLI round-trips, and 30+ FPS on Jetson Nano shape architecture from day one.'
+		},
+		{
+			title: 'Local-first ownership',
+			body: 'Unix domain sockets over network listeners, on-device ExecuTorch inference, and reproducible Nix dev shells.'
+		},
+		{
+			title: 'Deterministic boundaries',
+			body: 'Non-LLM risk gates, no root/sudo in daemons, explicit pkgs.* references, and hardware-software co-design.'
+		}
+	];
+
+	const pad = (n: number) => String(n).padStart(2, '0');
 </script>
 
 <svelte:head>
-	<title>{profile.name}</title>
+	<title>{profile.handle} — Systems, Edge AI & Silicon</title>
 	<meta name="description" content={profile.bio} />
 </svelte:head>
 
-<div class="home-page">
-	<!-- Hero Section -->
-	<section class="hero-section">
-		<h1 class="hero-title">{profile.name}</h1>
-
+<div class="page">
+	<!-- Hero -->
+	<section class="hero" aria-labelledby="hero-title">
+		<p class="label">{profile.fullName} — Portfolio & notes</p>
+		<h1 id="hero-title" class="display hero-name">{profile.handle}</h1>
 		<p class="hero-headline">
-			{profile.headline}
+			Electronics &amp; computer engineering, working across <em>systems</em>,
+			<em>edge AI</em> &amp; <em>silicon</em>.
 		</p>
 
-		<p class="hero-bio">
-			{profile.bio}
-		</p>
+		<div class="split hero-split">
+			<dl class="split-aside spec">
+				{#each profile.systemSpecs as spec (spec.key)}
+					<div class="spec-row">
+						<dt class="label">{spec.key}</dt>
+						<dd class="mono">{spec.value}</dd>
+					</div>
+				{/each}
+			</dl>
 
-		<div class="hero-actions">
-			<a href={ROUTES.projects} class="btn btn-primary">
-				Explore Projects
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="btn-icon"
-				>
-					<line x1="5" y1="12" x2="19" y2="12"></line>
-					<polyline points="12 5 19 12 12 19"></polyline>
-				</svg>
-			</a>
-			<a href={ROUTES.about} class="btn btn-secondary"> About & Skills </a>
-			<div class="social-links">
-				<a
-					href={profile.links.github}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="icon-btn"
-					aria-label="GitHub Profile"
-					title="GitHub: github.com/ST3ALT4"
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					>
-						<path
-							d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-						></path>
-					</svg>
-				</a>
-				<a
-					href={profile.links.email}
-					class="icon-btn"
-					aria-label="Send Email"
-					title="Email: anikait.work@gmail.com"
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					>
-						<rect x="2" y="4" width="20" height="16" rx="2"></rect>
-						<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-					</svg>
-				</a>
+			<div class="split-main">
+				<p class="hero-bio">{profile.bio}</p>
+				<ul class="hero-links">
+					<li>
+						<a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="link">
+							GitHub ↗
+						</a>
+					</li>
+					<li><a href={profile.links.email} class="link">Email</a></li>
+				</ul>
 			</div>
 		</div>
 	</section>
 
-	<!-- Section Portals -->
-	<section class="portals-section">
-		<h2 class="portals-heading">Explore</h2>
+	<!-- Selected work -->
+	<section class="section split" aria-labelledby="work-title">
+		<header class="split-aside">
+			<p class="label">01</p>
+			<h2 id="work-title" class="section-title">Selected work</h2>
+			<a href={ROUTES.projects} class="label more">All {projects.length} projects →</a>
+		</header>
 
-		<div class="portals-grid">
-			<!-- Projects Portal -->
-			<a href={ROUTES.projects} class="portal-card group">
-				<div class="portal-card-header">
-					<div class="portal-icon-box">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-							<polyline points="2 17 12 22 22 17"></polyline>
-							<polyline points="2 12 12 17 22 12"></polyline>
-						</svg>
+		<ol class="split-main work-list">
+			{#each featuredProjects as project, idx (project.slug)}
+				<li class="work-item">
+					<span class="label work-idx">{pad(idx + 1)}</span>
+					<div class="work-body">
+						<h3 class="work-name">
+							<a href={`${ROUTES.projects}#${project.slug}`}>{project.name}</a>
+						</h3>
+						<p class="work-tagline">{project.tagline}</p>
+						<p class="mono work-stack">{project.stack.join(' · ')}</p>
+						<p class="work-links label">
+							{#if project.metrics && project.metrics.length > 0}
+								<span>{project.metrics[0]}</span>
+							{/if}
+							{#if project.blogSlug}
+								<a href={ROUTES.blogPost(project.blogSlug)}>Write-up →</a>
+							{/if}
+							{#if project.href}
+								<a href={project.href} target="_blank" rel="noopener noreferrer">Source ↗</a>
+							{/if}
+						</p>
 					</div>
-					<span class="portal-arrow">→</span>
-				</div>
-				<h3 class="portal-title">Featured Projects</h3>
-				<p class="portal-desc">
-					LLVM execution tracers, custom CUDA kernels, embedded ESP32 FreeRTOS firmware, and Jetson
-					edge AI simulators.
-				</p>
-				<div class="portal-tags">
-					<span class="portal-tag">CRIX</span>
-					<span class="portal-tag">ESP32</span>
-					<span class="portal-tag">CUDA</span>
-					<span class="portal-tag">Jetson Nano</span>
-					<span class="portal-tag">dotd</span>
-				</div>
-			</a>
+				</li>
+			{/each}
+		</ol>
+	</section>
 
-			<!-- About & Skills Portal -->
-			<a href={ROUTES.about} class="portal-card group">
-				<div class="portal-card-header">
-					<div class="portal-icon-box">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<circle cx="12" cy="12" r="10"></circle>
-							<line x1="12" y1="16" x2="12" y2="12"></line>
-							<line x1="12" y1="8" x2="12.01" y2="8"></line>
-						</svg>
-					</div>
-					<span class="portal-arrow">→</span>
-				</div>
-				<h3 class="portal-title">About & Skills</h3>
-				<p class="portal-desc">
-					Academic education at Thapar Institute, 8 categorized technical skill matrices, NVIDIA DLI
-					certifications, and engineering focus.
-				</p>
-				<div class="portal-tags">
-					<span class="portal-tag">Thapar Institute</span>
-					<span class="portal-tag">NVIDIA DLI</span>
-					<span class="portal-tag">C/C++</span>
-					<span class="portal-tag">RTOS</span>
-				</div>
-			</a>
-
-			<!-- Blog Portal -->
-			<a href={ROUTES.blog} class="portal-card group">
-				<div class="portal-card-header">
-					<div class="portal-icon-box">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-							<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-						</svg>
-					</div>
-					<span class="portal-arrow">→</span>
-				</div>
-				<h3 class="portal-title">Technical Writing</h3>
-				<p class="portal-desc">
-					Articles, notes, and research logs on compiler design, low-level optimization, and
-					engineering habits.
-				</p>
-				<div class="portal-tags">
-					<span class="portal-tag">Compilers</span>
-					<span class="portal-tag">Systems</span>
-					<span class="portal-tag">GPU Internals</span>
-				</div>
-			</a>
+	<!-- Writing -->
+	<section class="section" aria-labelledby="writing-title">
+		<header class="split">
+			<div class="split-aside">
+				<p class="label">02</p>
+				<h2 id="writing-title" class="section-title">Writing</h2>
+			</div>
+			<div class="split-main writing-more">
+				<a href={ROUTES.blog} class="label more">All {data.posts.length} posts →</a>
+			</div>
+		</header>
+		<div class="writing-list">
+			{#each recentPosts as post (post.slug)}
+				<BlogCard {...post} />
+			{/each}
 		</div>
+	</section>
+
+	<!-- Principles -->
+	<section class="section split" aria-labelledby="principles-title">
+		<header class="split-aside">
+			<p class="label">03</p>
+			<h2 id="principles-title" class="section-title">How I build</h2>
+			<a href={ROUTES.about} class="label more">About →</a>
+		</header>
+
+		<ol class="split-main principles">
+			{#each principles as item, idx (item.title)}
+				<li class="principle">
+					<span class="label">P–{pad(idx + 1)}</span>
+					<h3 class="principle-title">{item.title}</h3>
+					<p class="principle-body">{item.body}</p>
+				</li>
+			{/each}
+		</ol>
 	</section>
 </div>
 
 <style>
-	.home-page {
-		width: 100%;
-		max-width: 64rem;
-		margin: 0 auto;
-		padding: 3.5rem 1.5rem 5rem;
-		display: flex;
-		flex-direction: column;
-		gap: 4rem;
-	}
-
-	@media (min-width: 768px) {
-		.home-page {
-			padding: 5rem 2.5rem 6rem;
-			gap: 5rem;
-		}
-	}
-
-	@media (min-width: 1280px) {
-		.home-page {
-			padding: 5.5rem 3.5rem 7rem;
-		}
-	}
-
 	/* Hero */
-	.hero-section {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 1.25rem;
-	}
-
-	.hero-title {
-		font-family: var(--font-mono);
-		font-size: clamp(2.5rem, 5.5vw, 4rem);
-		font-weight: 800;
-		letter-spacing: -0.03em;
-		color: var(--text-color);
-		line-height: 1.1;
-		margin: 0;
+	.hero-name {
+		margin-top: 1.25rem;
+		margin-left: -0.04em;
 	}
 
 	.hero-headline {
-		font-size: clamp(1.1rem, 2vw, 1.35rem);
-		font-weight: 500;
-		color: var(--primary-color);
-		line-height: 1.45;
+		font-size: var(--step-3);
+		line-height: 1.12;
+		letter-spacing: -0.02em;
+		max-width: 26ch;
+		margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+		text-wrap: balance;
+	}
+
+	.hero-headline em {
+		font-style: italic;
+	}
+
+	.hero-split {
+		margin-top: clamp(3rem, 8vw, 5.5rem);
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	.spec {
 		margin: 0;
-		max-width: 48rem;
-	}
-
-	.hero-bio {
-		font-size: clamp(1rem, 1.6vw, 1.125rem);
-		line-height: 1.7;
-		color: var(--text-muted);
-		margin: 0;
-		max-width: 44rem;
-	}
-
-	.hero-actions {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 1rem;
-		margin-top: 0.75rem;
-	}
-
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.65rem 1.25rem;
-		border-radius: 6px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		text-decoration: none;
-		transition: all 0.15s ease;
-		cursor: pointer;
-	}
-
-	.btn-primary {
-		background-color: var(--primary-color);
-		color: var(--bg-color);
-		border: 1px solid var(--primary-color);
-	}
-
-	.btn-primary:hover {
-		filter: brightness(1.1);
-	}
-
-	.btn-secondary {
-		background-color: var(--card-bg);
-		color: var(--text-color);
-		border: 1px solid var(--card-border);
-	}
-
-	.btn-secondary:hover {
-		background-color: var(--bg-surface);
-		border-color: var(--line-color);
-	}
-
-	.btn-icon {
-		transition: transform 0.15s ease;
-	}
-
-	.btn:hover .btn-icon {
-		transform: translateX(2px);
-	}
-
-	.social-links {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.icon-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 38px;
-		height: 38px;
-		border-radius: 6px;
-		background-color: var(--card-bg);
-		border: 1px solid var(--card-border);
-		color: var(--text-muted);
-		text-decoration: none;
-		transition: all 0.15s ease;
-	}
-
-	.icon-btn:hover {
-		color: var(--text-color);
-		background-color: var(--bg-surface);
-		border-color: var(--line-color);
-	}
-
-	/* Portals */
-	.portals-section {
-		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
-	}
-
-	.portals-heading {
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--text-muted);
-		margin: 0;
-	}
-
-	.portals-grid {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 1.25rem;
+		order: 2;
 	}
 
 	@media (min-width: 768px) {
-		.portals-grid {
-			grid-template-columns: repeat(3, 1fr);
+		.spec {
+			order: 0;
 		}
 	}
 
-	.portal-card {
-		display: flex;
-		flex-direction: column;
-		padding: 1.5rem;
-		border-radius: 8px;
-		background-color: var(--card-bg);
-		border: 1px solid var(--card-border);
-		text-decoration: none;
-		transition: all 0.2s ease;
+	.spec-row {
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--rule-soft);
 	}
 
-	.portal-card:hover {
-		border-color: var(--primary-color);
+	.spec-row:first-child {
+		padding-top: 0;
 	}
 
-	.portal-card-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 1rem;
+	.spec-row dd {
+		margin: 0.15rem 0 0;
 	}
 
-	.portal-icon-box {
-		width: 38px;
-		height: 38px;
-		border-radius: 6px;
-		background-color: var(--bg-surface);
-		border: 1px solid var(--card-border);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: var(--primary-color);
+	.hero-bio {
+		font-size: var(--step-1);
+		line-height: 1.5;
+		max-width: 40ch;
+		margin: 0;
 	}
 
-	.portal-arrow {
-		font-family: var(--font-mono);
-		font-size: 1.15rem;
-		color: var(--text-muted);
-		transition:
-			transform 0.15s ease,
-			color 0.15s ease;
-	}
-
-	.portal-card:hover .portal-arrow {
-		color: var(--primary-color);
-		transform: translateX(4px);
-	}
-
-	.portal-title {
-		font-family: var(--font-mono);
-		font-size: 1.1rem;
-		font-weight: 700;
-		color: var(--text-color);
-		margin: 0 0 0.5rem 0;
-	}
-
-	.portal-desc {
-		font-size: 0.875rem;
-		line-height: 1.55;
-		color: var(--text-muted);
-		margin: 0 0 1.25rem 0;
-		flex-grow: 1;
-	}
-
-	.portal-tags {
+	.hero-links {
+		list-style: none;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.5rem 1.75rem;
+		margin: 1.75rem 0 0;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
 	}
 
-	.portal-tag {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		padding: 0.15rem 0.45rem;
-		border-radius: 4px;
-		background-color: var(--bg-surface);
-		border: 1px solid var(--card-border);
-		color: var(--text-muted);
+	/* Section heads */
+	.section-title {
+		font-family: var(--font-serif);
+		font-size: var(--step-2);
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		margin: 0.35rem 0 0.75rem;
+	}
+
+	.more {
+		display: inline-block;
+		text-decoration: none;
+	}
+
+	.more:hover {
+		color: var(--fg);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	/* Work list */
+	.work-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.work-item {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr;
+		gap: 1rem;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--rule-soft);
+	}
+
+	.work-item:first-child {
+		padding-top: 0;
+	}
+
+	.work-idx {
+		padding-top: 0.6rem;
+	}
+
+	.work-name {
+		font-family: var(--font-serif);
+		font-size: var(--step-3);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		margin: 0;
+	}
+
+	.work-name a {
+		color: var(--fg);
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.12em;
+		transition: text-decoration-color 0.15s ease;
+	}
+
+	.work-name a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.work-tagline {
+		font-style: italic;
+		margin: 0.6rem 0 0;
+		max-width: 52ch;
+	}
+
+	.work-stack {
+		color: var(--muted);
+		margin: 0.85rem 0 0;
+	}
+
+	.work-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		margin-top: 0.85rem;
+	}
+
+	.work-links a {
+		color: var(--fg);
+		text-decoration: none;
+	}
+
+	.work-links a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	/* Writing */
+	.writing-more {
+		display: flex;
+		align-items: flex-end;
+		justify-content: flex-end;
+	}
+
+	.writing-list {
+		margin-top: 0.5rem;
+	}
+
+	/* Principles */
+	.principles {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 2.5rem 2rem;
+	}
+
+	@media (min-width: 900px) {
+		.principles {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.principle {
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--rule-soft);
+	}
+
+	.principle-title {
+		font-family: var(--font-serif);
+		font-size: var(--step-1);
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		margin: 0.5rem 0 0.5rem;
+	}
+
+	.principle-body {
+		color: var(--muted);
+		font-size: 1rem;
+		line-height: 1.55;
+		margin: 0;
 	}
 </style>
