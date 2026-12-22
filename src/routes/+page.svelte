@@ -21,7 +21,7 @@
 		},
 		{
 			title: 'Local-first ownership',
-			body: 'Unix domain sockets over network listeners, on-device ExecuTorch inference, and reproducible Nix dev shells.'
+			body: 'Unix domain sockets over network listeners, local models, and reproducible Nix dev shells.'
 		},
 		{
 			title: 'Deterministic boundaries',

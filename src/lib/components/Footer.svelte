@@ -20,7 +20,7 @@
 					</a>
 				</li>
 				<li><a href={profile.links.email} class="label">Email</a></li>
-				<li><span class="label">Press ⌘K or / to jump</span></li>
+				<li><span class="label">Press ^K or / to jump</span></li>
 			</ul>
 		</div>
 	</div>

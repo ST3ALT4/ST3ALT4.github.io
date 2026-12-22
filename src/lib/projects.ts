@@ -23,27 +23,6 @@ export const projects: Project[] = [
 		]
 	},
 	{
-		slug: 'wispr',
-		name: 'wispr: Voice Control for Remote Linux over Tailscale',
-		shortName: 'wispr',
-		domain: 'gpu-ai',
-		featured: true,
-		tagline: 'On-device speech-to-intent for controlling a Linux box by voice, no cloud.',
-		description:
-			'An Android app plus a small Rust daemon that lets you say "download the ubuntu iso to downloads" and have it happen on a remote Linux machine over Tailscale — with both speech recognition and intent parsing running entirely on the phone.',
-		stack: ['Rust', 'Kotlin/Compose', 'ExecuTorch', 'Tailscale'],
-		metrics: ['On-device ASR', 'Zero root/sudo', 'Tailscale WS'],
-		pipeline: 'Android (Whisper-tiny → Qwen2.5-0.5B) → {intent, args} over Tailscale → wisprd',
-		blogSlug: 'wispr',
-		href: 'https://github.com/ST3ALT4/wispr',
-		highlights: [
-			'ASR (Whisper-tiny) and intent parsing (Qwen2.5-0.5B) both run on-device via ExecuTorch — no network round-trip to understand a command.',
-			'wisprd never shells out to sudo/su/pkexec and never runs as root, enforced at the command-construction layer as defense in depth.',
-			'A deterministic risk classifier (not model-based) gates anything risky — overwrites, writes outside the workspace root, large downloads, update targets — behind an explicit confirm step.',
-			'Tailscale handles network-layer auth/encryption; a lightweight pairing token on top means wisprd never blindly trusts every peer on the tailnet.'
-		]
-	},
-	{
 		slug: 'flint',
 		name: 'flint: Nix Dev-Shell Generator',
 		shortName: 'flint',

@@ -21,7 +21,7 @@
 		<a href={ROUTES.home}>← Index</a>
 		<a href={ROUTES.projects}>Projects</a>
 		<a href={ROUTES.blog}>Writing</a>
-		<span>⌘K to jump</span>
+		<span>^K to jump</span>
 	</p>
 </div>
 

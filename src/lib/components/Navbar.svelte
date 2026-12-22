@@ -52,7 +52,7 @@
 				aria-label="Open command palette"
 				title="Quick jump (Ctrl+K or /)"
 			>
-				⌘K
+				^K
 			</button>
 			<button
 				type="button"
